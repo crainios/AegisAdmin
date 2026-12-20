@@ -56,8 +56,9 @@ func (a *application) settings(w http.ResponseWriter, r *http.Request) {
 		message = `<p class="notice">` + html.EscapeString(admin.Message) + `</p>`
 	}
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{NOTICE}}", notice, "{{DEFAULT_LANGUAGE}}", renderLanguageOptions(defaultLanguage), "{{LOG_SOURCES}}", renderSettingLogSources(logSources, values.DefaultLog, logsErr), "{{CERTBOT_EMAIL}}", html.EscapeString(values.CertbotEmail), "{{SMTP_HOST}}", html.EscapeString(smtp.Host), "{{SMTP_USERNAME}}", html.EscapeString(smtp.Username), "{{SMTP_PORT}}", strconv.Itoa(smtp.Port), "{{SMTP_SECURITY}}", renderSMTPSecurity(smtp.Security), "{{SMTP_PASSWORD_MASK}}", smtpPasswordMask(smtp.PasswordConfigured), "{{SMTP_PASSWORD_STATUS}}", smtpPasswordStatus(smtp.PasswordConfigured), "{{ADMIN_MESSAGE}}", message, "{{ADMIN_ENABLED}}", checked(admin.Enabled), "{{ADMIN_ADDRESS}}", html.EscapeString(admin.Address), "{{ADMIN_PORT}}", strconv.Itoa(admin.Port), "{{ADMIN_ALLOW}}", html.EscapeString(admin.AllowFrom)).Replace(a.settingsPage)
-	page = localizeSettingsHTML(page, a.languageForUser(ctx, current.ID))
-	writeHTML(w, page, http.StatusOK)
+	language := a.languageForUser(ctx, current.ID)
+	page = localizeSettingsHTML(page, language)
+	writeModuleHTML(w, page, http.StatusOK, language, "setting")
 }
 
 func localizeSettingsHTML(value, language string) string {

@@ -1,0 +1,8 @@
+<h1>Network</h1>
+<p class="lead">Identify interfaces and addresses before changing a listener or firewall rule.</p>
+<h2 id="selection">Select an interface</h2>
+<p>Compare active, stopped and unknown counts. Choose an interface by name and type, then select Show. Verify the selected name and note the MAC address when available, along with IPv4 and IPv6 addresses.</p>
+<h2 id="types">Interface types</h2>
+<div class="table" tabindex="0"><table><tr><th>Type</th><th>Typical use</th></tr><tr><td>Loopback</td><td>Local traffic between Apache and the web process.</td></tr><tr><td>Physical</td><td>Local network or hosting provider connection.</td></tr><tr><td>Bridge or bond</td><td>Logical network spanning other interfaces.</td></tr><tr><td>TUN or TAP</td><td>Virtual connection such as a VPN.</td></tr></table></div>
+<h2 id="acces">Check administrative access</h2>
+<p>The listener address belongs to the server. An allowed source is the client address as seen by the server, which may change through a VPN or address translation. An active interface alone does not guarantee reachability. Keep independent SSH access while reviewing <a href="parametres.html#https">HTTPS settings</a> and firewall rules.</p>

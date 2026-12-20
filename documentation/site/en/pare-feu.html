@@ -1,0 +1,12 @@
+<h1>Firewall</h1>
+<p class="lead">Inspect UFW policies and limit incoming traffic. Service controls require Actions. Rule changes require Modification.</p>
+<h2 id="lecture">Read the rules</h2>
+<p>Check active status, IPv6 and incoming and outgoing defaults. Inspect the ordered rules for direction, protocol, port or service, source and address family.</p>
+<aside class="note warn"><strong>Important</strong>Preserve SSH and administration access. Keep an independent console available and verify a second connection before closing the first.</aside>
+<h2 id="entrante">Add an inbound rule</h2>
+<p>Select an action and TCP or UDP. Enter a port such as 8443, a list such as 80,443 or a range such as 8000:8005. Replace any with an IP or CIDR network for private access. Check IPv6 separately. Submit the rule and refresh after the scheduled action.</p>
+<div class="table" tabindex="0"><table><tr><th>Action</th><th>Effect</th></tr><tr><td>allow</td><td>Permit matching traffic.</td></tr><tr><td>deny</td><td>Drop matching traffic.</td></tr><tr><td>reject</td><td>Return an explicit refusal.</td></tr><tr><td>limit</td><td>Rate-limit repeated connections according to UFW behavior.</td></tr></table></div>
+<h2 id="exemple">Example · administration port</h2>
+<p>Choose allow, 8443 and TCP with your real administrative source. Check the separate <a href="parametres.html#https">HTTPS restriction</a>. A narrow rule does not remove an existing broader authorization. Verify access from the intended client.</p>
+<h2 id="suppression">Remove a rule or change state</h2>
+<p>Recheck the current row identifier before deletion. Review any warning about active listeners. Handle jail-managed bans in Fail2ban. Enable, disable and reload affect the entire firewall. Check the source, address family and listening service before changing global state.</p>

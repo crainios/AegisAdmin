@@ -1,0 +1,8 @@
+<h1>PHP-FPM</h1>
+<p class="lead">Identify the PHP version used by a website before restarting a pool service with Actions permission.</p>
+<h2 id="versions">CLI and FPM</h2>
+<p>PHP CLI shows the command-line version, php.ini and additional configuration files. PHP-FPM lists detected versions, service state and startup behavior. Check the Apache handler or socket to determine which instance actually serves a site.</p>
+<h2 id="redemarrage">Restart the right instance</h2>
+<p>Record its version and initial state. Schedule downtime for all sites using that instance. Click Restart on its row. After the scheduled operation, refresh the page and test a dynamic page.</p>
+<h2 id="erreurs">Troubleshoot dynamic pages</h2>
+<p>If static files work but PHP fails, compare the configured socket and active service. Primary script unknown can indicate a missing script or a path mismatch. Check the request path and document root in Apache before restarting another instance.</p>

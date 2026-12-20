@@ -2,6 +2,59 @@
 
 [Historique détaillé en français](CHANGELOG.fr.md)
 
+## 0.2.105
+
+- All 21 modules and My account link to documentation in the profile language. Honeypot diagnostics, Cron backups and selected Apache and firewall errors link to the relevant guides.
+
+## 0.2.104
+
+- Honeypots accepts the phpMyAdmin Apache configuration at /etc/phpmyadmin/apache.conf after checking permissions. Diagnostics identify the blocking file when available.
+
+## 0.2.103
+
+- Honeypots shows the saved mode and protection checks before applying changes.
+- Loading mod_remoteip alone no longer blocks protection. RemoteIP directives and inconclusive checks still block activation. Direct access attestation remains mandatory.
+
+## 0.2.102
+
+- Fixed overlapping Fail2ban history buttons on small screens in Honeypots.
+
+## 0.2.101
+
+- Honeypots analyzes seven days of Apache access logs on demand, including rotated logs. Repeated 404s are grouped by virtual host and path and ranked by distinct IPs and frequency.
+- Suggestions create inactive drafts for identified hosts. Activation requires manual review.
+
+## 0.2.100
+
+- Honeypots now displays automatic exemptions, honeypots-direct entries and the custom allowlist separately. Only the custom list is editable in the interface.
+- A warning flags changes to system exemptions since Protection was last applied.
+
+## 0.2.99
+
+- The French interface now calls Honeypots “Pots de miel”. The page header shows only “AegisAdmin” above the title.
+- A Remove button replaces the checkbox. A dialog shows the trap path for confirmation. Removal takes effect after previewing and applying the configuration.
+
+## 0.2.98
+
+- HTTP traps can now be edited directly in a compact list alongside their statistics. Fields adapt to the available width.
+- A dropdown lets you select an existing group or create a custom one.
+
+## 0.2.97
+
+- The Honeypots preview now keeps Cancel and Apply this version separate on desktop and mobile.
+- The honeypot allowlist now uses the available width and supports vertical resizing.
+
+## 0.2.96
+
+- The Security menu now includes Honeypots with 16 HTTP traps disabled by default, observation mode, configuration previews and event history.
+- Protection uses three Fail2ban jails and separate UFW profiles for IPv4 and IPv6 on TCP ports 80 and 443. It requires local confirmation of direct network access.
+- On failure, the daemon restores managed files and can start a previously active service that entered the failed state.
+
+## 0.2.95
+
+- Add an unchecked option to the Apache certificate form to include domains with and without `www`, with a preview of the requested names and duplicate removal.
+- Automatic additions apply to simple domains such as `sakado.org`; subdomains and names with multi-label suffixes such as `example.co.uk` must be entered explicitly. Requests are limited to 20 names.
+
 ## 0.2.94
 
 - Cron tasks started on demand now inherit the target Unix account's

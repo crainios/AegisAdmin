@@ -1,0 +1,17 @@
+<h1>Users</h1>
+<p class="lead">Root manages named AegisAdmin accounts, module permissions and the access log.</p>
+<h2 id="creation">Create an account</h2>
+<ol><li>Enter a unique login, first and last names and email. Use 3 to 64 lowercase letters or digits, with periods, underscores and hyphens allowed internally.</li><li>Set a unique initial password of 12 to 128 characters and deliver it securely. Require two-factor authentication if appropriate.</li><li>Save, review permissions and have the user test sign-in and personalize their account.</li></ol>
+<p>An application account does not create Linux or SSH access.</p>
+<h2 id="droits">Choose permissions</h2>
+<div class="table" tabindex="0"><table><tr><th>Level</th><th>Access</th></tr><tr><td>None</td><td>No menu entry or route access.</td></tr><tr><td>View</td><td>Read available data.</td></tr><tr><td>Actions</td><td>View and perform supported operations such as restarts.</td></tr><tr><td>Modification</td><td>Includes previous levels and permitted configuration changes.</td></tr></table></div>
+<p>For a web observer, grant View on Apache, PHP-FPM and Logs after considering log sensitivity. Delegate Actions only where needed. Only enabled, assignable modules are listed. Users, Modules, Settings and Server configuration remain root-only.</p>
+<h2 id="cycle">Manage accounts</h2>
+<p>Edit identity, status and permissions, then save. Suspend temporary access rather than deleting an account. Verify identity before resetting a password or second factor. A mandatory policy prompts for enrollment again after a reset. The root account is protected.</p>
+<h2 id="acces">Access log</h2>
+<p>Filter the user access log by account, IP or event. Pages contain 50 entries. Compare sign-in attempts, two-factor checks, sign-outs and security changes. An IP or browser string alone cannot identify a person.</p>
+<h2 id="recuperation">Recover the root password</h2>
+<p>An authorized system administrator with independent SSH access can run the following commands on the server. They terminate root sessions and restart the web service.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo /usr/libexec/aegisadmin/aegisadmin-admin reset-root-password
+sudo systemctl restart aegisadmin-web.service</code></pre></div>
+<p>Use 12 to 72 characters for this command. Resetting the password does not replace the second factor. Verify access in a new window.</p>

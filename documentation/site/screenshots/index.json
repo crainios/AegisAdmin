@@ -1,0 +1,278 @@
+{
+  "compte": {
+    "fr": [
+      "Préférences de langue du compte",
+      658,
+      765
+    ],
+    "en": [
+      "Account language preferences",
+      663,
+      765
+    ]
+  },
+  "tableau-de-bord": {
+    "fr": [
+      "État du serveur web01.example.org et ressources système",
+      706,
+      866
+    ],
+    "en": [
+      "System status and resources on web01.example.org",
+      516,
+      891
+    ]
+  },
+  "processus": {
+    "fr": [
+      "Consommation du processus apache2",
+      991,
+      448
+    ],
+    "en": [
+      "Resource usage for the apache2 process",
+      912,
+      448
+    ]
+  },
+  "stockage": {
+    "fr": [
+      "Occupation du disque monté sur /",
+      1184,
+      448
+    ],
+    "en": [
+      "Disk usage for the volume mounted on /",
+      1049,
+      448
+    ]
+  },
+  "services": {
+    "fr": [
+      "État du service apache2 et démarrage automatique",
+      847,
+      548
+    ],
+    "en": [
+      "apache2 status and automatic startup",
+      753,
+      548
+    ]
+  },
+  "reseau": {
+    "fr": [
+      "Interface eth0 et adresses réseau",
+      629,
+      883
+    ],
+    "en": [
+      "eth0 interface and network addresses",
+      668,
+      883
+    ]
+  },
+  "cron": {
+    "fr": [
+      "État du service Cron et de ses tâches",
+      992,
+      695
+    ],
+    "en": [
+      "Cron service and task status",
+      932,
+      695
+    ]
+  },
+  "sauvegardes": {
+    "fr": [
+      "Sauvegarde MySQL quotidienne vers backup.example.org",
+      958,
+      1191
+    ],
+    "en": [
+      "Daily MySQL backup to backup.example.org",
+      958,
+      1191
+    ]
+  },
+  "apache": {
+    "fr": [
+      "Installation et validation de la configuration Apache",
+      811,
+      729
+    ],
+    "en": [
+      "Apache installation and configuration check",
+      824,
+      707
+    ]
+  },
+  "certificats": {
+    "fr": [
+      "Installation de Certbot et renouvellement automatique",
+      922,
+      833
+    ],
+    "en": [
+      "Certbot installation and automatic renewal",
+      902,
+      811
+    ]
+  },
+  "php": {
+    "fr": [
+      "Configuration de PHP en ligne de commande et de PHP-FPM",
+      903,
+      664
+    ],
+    "en": [
+      "PHP CLI and PHP-FPM configuration",
+      799,
+      664
+    ]
+  },
+  "mysql": {
+    "fr": [
+      "État du serveur MariaDB",
+      744,
+      803
+    ],
+    "en": [
+      "MariaDB server status",
+      623,
+      803
+    ]
+  },
+  "tor": {
+    "fr": [
+      "Installation et état du service Tor",
+      786,
+      537
+    ],
+    "en": [
+      "Tor installation and service status",
+      740,
+      559
+    ]
+  },
+  "fail2ban": {
+    "fr": [
+      "Service Fail2ban et surveillance de SSH",
+      740,
+      612
+    ],
+    "en": [
+      "Fail2ban service and SSH monitoring",
+      681,
+      759
+    ]
+  },
+  "pots-de-miel": {
+    "fr": [
+      "Diagnostic de la protection en mode Observation",
+      1275,
+      577
+    ],
+    "en": [
+      "Protection diagnostics in Observation mode",
+      1274,
+      528
+    ]
+  },
+  "pare-feu": {
+    "fr": [
+      "Politique UFW et prise en charge IPv6",
+      871,
+      611
+    ],
+    "en": [
+      "UFW policy and IPv6 support",
+      818,
+      611
+    ]
+  },
+  "utilisateurs": {
+    "fr": [
+      "Comptes et authentification à deux facteurs",
+      1145,
+      614
+    ],
+    "en": [
+      "Accounts and two-factor authentication",
+      937,
+      725
+    ]
+  },
+  "modules": {
+    "fr": [
+      "Organisation des modules de supervision",
+      1027,
+      778
+    ],
+    "en": [
+      "Monitoring module organization",
+      811,
+      778
+    ]
+  },
+  "parametres": {
+    "fr": [
+      "Préférences de langue et de journalisation",
+      1187,
+      580
+    ],
+    "en": [
+      "Language and logging preferences",
+      967,
+      580
+    ]
+  },
+  "journaux": {
+    "fr": [
+      "Recherche dans le journal Apache",
+      1208,
+      744
+    ],
+    "en": [
+      "Searching the Apache log",
+      1184,
+      744
+    ]
+  },
+  "mises-a-jour": {
+    "fr": [
+      "État des mises à jour APT",
+      826,
+      765
+    ],
+    "en": [
+      "APT update status",
+      842,
+      765
+    ]
+  },
+  "configuration": {
+    "fr": [
+      "Inventaire du serveur et création d’un instantané",
+      1071,
+      808
+    ],
+    "en": [
+      "Server inventory and snapshot creation",
+      1038,
+      808
+    ]
+  },
+  "a-propos": {
+    "fr": [
+      "Version installée d’AegisAdmin",
+      1159,
+      767
+    ],
+    "en": [
+      "Installed AegisAdmin version",
+      1077,
+      767
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+<h1>Storage</h1>
+<p class="lead">Find the volume that needs attention before an upgrade, transfer or backup.</p>
+<h2 id="volumes">Read mounted volumes</h2>
+<p>Sort by usage or available space. The device and source identify the backing storage. The mount point determines which directory tree uses it. Check the filesystem type and the available capacity. An unknown state means the measurement is inconclusive.</p>
+<h2 id="espace">Check space before a backup</h2>
+<p>Locate the temporary archive directory in your backup task. Choose the most specific mount containing that directory. For /var/backups, check /var if it is separately mounted and /var/backups is not. Allow space for both retained archives and the next copy.</p>
+<h2 id="controle">Check a discrepancy</h2>
+<p>Check the actual destination on the host. Adapt the example path as needed.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>df -h /var/backups
+df -i /var/backups</code></pre></div>
+<p>When writes fail despite free bytes, inspect available inodes with the second command. The module does not delete files or resize volumes.</p>

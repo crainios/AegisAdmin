@@ -1,0 +1,15 @@
+<h1>Apache</h1>
+<p class="lead">Identify the VirtualHost serving a domain. Reloading requires Actions. Site changes require Modification.</p>
+<h2 id="inventaire">Available and loaded sites</h2>
+<p>Check installation and configuration status. Apache sites lists configuration files and their enabled state. Loaded VirtualHosts shows recognized domains, ports and document roots. Apache must be installed separately to manage sites.</p>
+<h2 id="site">Add a website</h2>
+<ol><li>Prepare a readable public directory and verify the domain is not already assigned.</li><li>Choose Add site and Website. Enter the domain without a scheme or path, then space-separated aliases.</li><li>Enter an absolute DocumentRoot such as /var/www/shop/public. Keep private files outside it.</li><li>Choose AllowOverride and symbolic link behavior, then validate.</li><li>Enable the file if needed. Verify the port 80 VirtualHost and test the domain.</li></ol>
+<p>AllowOverride None ignores local .htaccess settings. Choose All only when needed. Check symbolic link targets before making them accessible.</p>
+<h2 id="proxy">Reverse proxy</h2>
+<p>Enter the public hostname and the full target URL, for example http://127.0.0.1:3000/. Verify the local service, required modules and redirects. Avoid a proxy loop. If another proxy sits in front of Apache, review <a href="pots-de-miel.html#diagnostic">Honeypot diagnostics</a>.</p>
+<h2 id="tls">Request a certificate</h2>
+<p>Select Create TLS certificate in site actions. Check the email address, redirection and every requested name including any www variants. Confirm DNS for each name, then review <a href="certificats.html">TLS certificates</a>.</p>
+<h2 id="modifier">Edit or remove</h2>
+<p>Save a copy before editing. Check the result and the live site. A restart can interrupt traffic. Disable the site before deleting its definition and confirm the other sites and your administrative access still work.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo apache2ctl configtest
+sudo apache2ctl -S</code></pre></div>

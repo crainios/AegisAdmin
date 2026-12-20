@@ -45,7 +45,8 @@ supprimer explicitement un snapshot après confirmation de son identifiant.
 Il n’existe aucune suppression automatique et aucun remplacement silencieux.
 
 L’export repasse par la validation d’intégrité du backend. Un export provenant
-d’un autre serveur peut être importé dans la limite de 32 Mio. Le contenu est
+d’un autre serveur peut être importé dans la limite de 5 Mio depuis l’interface web.
+Le daemon accepte des snapshots de 32 Mio au maximum. Le contenu est
 transmis au daemon par l’entrée standard, jamais comme argument de processus.
 Le backend vérifie le schéma, l’identifiant et l’empreinte avant toute écriture,
 refuse les doublons et marque l’origine importée dans les métadonnées.

@@ -91,6 +91,11 @@ func (b *Backend) execute(ctx context.Context, c string, a []string) (map[string
 		if !ok {
 			return nil, reply(10, "FAIL2BAN_JAIL_STATUS_FAILED", "L’état de la prison Fail2ban n’a pas pu être obtenu.")
 		}
+		if strings.HasPrefix(a[0], "aegisadmin-honeypot-") && s["currently_banned"] != int64(0) {
+			if times, ok := b.runner.Run(ctx, b.client, "get", a[0], "banip", "--with-time"); ok {
+				s["ban_times"] = times
+			}
+		}
 		return map[string]any{"jail": a[0], "status": s}, nil
 	case "configtest":
 		if _, ok := b.runner.Run(ctx, b.client, "--test"); !ok {

@@ -1,0 +1,11 @@
+<h1>Cron backups</h1>
+<p class="lead">Create scheduled archives in Cron with Modification permission and run them with Actions permission.</p>
+<h2 id="choisir">Choose a template</h2>
+<div class="table" tabindex="0"><table><tr><th>Template</th><th>Source</th></tr><tr><td>MySQL / MariaDB</td><td>all or a comma-separated database list without spaces.</td></tr><tr><td>Apache configuration</td><td>/etc/apache2</td></tr><tr><td>Websites</td><td>/var/www or a subdirectory</td></tr></table></div>
+<p>Back up related databases and files together. Use <a href="parametres.html#sqlite">SQLite backup</a> for AegisAdmin accounts and settings. Configuration snapshots are inventories only.</p>
+<h2 id="creer">Schedule an archive</h2>
+<p>Select the template in the Cron task library, give it a descriptive name and confirm the source. Pick daily at 02:00, Sunday at 03:00 or monthly at 04:00. Check free space under /var/backups/aegisadmin. Set retention and keep the first local copy.</p>
+<h2 id="ssh">Configure rsync over SSH</h2>
+<p>Enter the host, dedicated SSH account, port and writable remote directory. Supply the path to the private key under /etc/aegisadmin-system/backup-ssh/, never the key itself. Verify the host identity independently and register its public host key in the known_hosts file in that directory. Transfers are non-interactive.</p>
+<h2 id="tester">Validate a backup</h2>
+<p>Run the task and inspect its output. Check the timestamp, size and contents on the destination. Test a restore on an isolated machine. Local removal after a successful transfer is optional. Manage remote retention separately.</p>

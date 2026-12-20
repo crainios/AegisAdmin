@@ -1,0 +1,13 @@
+<h1>MySQL / MariaDB</h1>
+<p class="lead">Monitor the database service, activity and visible database sizes. Restarting requires Actions permission.</p>
+<h2 id="identification">Identify the server</h2>
+<p>Check product, version, host, port, socket, data directory and startup status. Sort the database table by size. This view does not run SQL or manage database users and privileges.</p>
+<h2 id="mesures">Read the metrics</h2>
+<p>Compare connections and active threads at quiet and busy times. Compare total and slow queries over the same uptime period. A cumulative count alone is not a request rate. Check available disk space alongside database sizes.</p>
+<h2 id="supervision">Missing metrics</h2>
+<p>If the service runs but metrics or databases are unavailable, check the monitoring account. An authorized administrator can resume setup on the host.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo aegisadmin mysql-setup</code></pre></div>
+<p>Reopen the module and check for a known database.</p>
+<h2 id="redemarrage">Restart with care</h2>
+<aside class="note warn"><strong>Important</strong>Check active transactions, backups and dependent applications before interrupting connections. Missing metrics alone do not justify a restart.</aside>
+<p>After Restart, confirm service availability and test a read through the application. Schedule copies with <a href="sauvegardes.html">Cron backups</a>.</p>

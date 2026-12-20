@@ -1,0 +1,11 @@
+<h1>Server configuration</h1>
+<p class="lead">Root can capture dated inventories and compare machines or two states of one server.</p>
+<h2 id="inventaire">Inventory coverage</h2>
+<p>Review system, packages, accounts, groups, services, network, ports, security and application components. An unavailable section does not invalidate the other collectors.</p>
+<aside class="note warn"><strong>Important</strong>A JSON inventory cannot restore a machine. Protect site content, complete databases and private keys with separate backups.</aside>
+<h2 id="capture">Capture a baseline</h2>
+<p>Choose Capture current state. Verify the snapshot identifier, UTC time and sections. Inspect raw JSON when needed. Give the snapshot a meaningful name. Renaming preserves its inventory and checksum.</p>
+<h2 id="comparaison">Compare snapshots</h2>
+<p>Select the earlier state as source and the later one as target. Choose Compare and inspect both sides. Different sections may reflect intended changes. Missing sections may indicate unavailable collectors. Comparison does not modify services.</p>
+<h2 id="transfert">Export and import</h2>
+<p>Export the desired snapshot. On the destination, supply a name and import the JSON file. The web upload limit is 5 MiB. The schema, identifier and checksum are checked and duplicates rejected. Keep exports private. Verify the identifier before confirming deletion. Snapshots are not automatically purged.</p>

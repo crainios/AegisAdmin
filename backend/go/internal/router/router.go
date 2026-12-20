@@ -24,6 +24,7 @@ var knownDomains = map[string]struct{}{
 	"configuration": {},
 	"cron":          {},
 	"fail2ban":      {},
+	"honeypots":     {},
 	"firewall":      {},
 	"logs":          {},
 	"mysql":         {},

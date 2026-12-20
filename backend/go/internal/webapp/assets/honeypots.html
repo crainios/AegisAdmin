@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="{{LANG}}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{tr "title"}} — AegisAdmin</title><link rel="stylesheet" href="/assets/app.css?v={{VERSION}}"></head>
+<body class="dashboard-body"><main class="dashboard-shell" id="hp-page">
+<header class="dashboard-header"><div><p class="eyebrow">AegisAdmin</p><h1>{{tr "title"}}</h1>
+<p class="muted">{{if .Previewing}}{{tr "preview"}} · {{end}}{{tr .Config.Mode}} · {{.Active}} / {{len .Config.Traps}} {{tr "active"}}</p></div>
+<div class="header-actions"><a class="secondary-link" href="/go/dashboard">{{T:common.dashboard}}</a>
+<form method="post" action="/logout"><input type="hidden" name="_token" value="{{.Token}}"><button class="secondary-button">{{T:common.logout}}</button></form></div></header>
+{{if .Saved}}<p class="notice notice--success">{{tr "saved"}}</p>{{end}}
+{{with .Diagnostic}}
+<article class="content-card" id="hp-diagnostic" aria-labelledby="hp-diag-title">
+<h2 id="hp-diag-title">{{tr "diagnosis"}}</h2>
+<p>{{tr "savedMode"}} <strong>{{tr .Mode}}</strong> · {{if .Ready}}<strong>{{tr "available"}}</strong>{{else}}<strong>{{tr "locked"}}</strong>{{end}}</p>
+<dl class="hp-checks">
+<div><dt>mod_remoteip</dt><dd>{{tr .Module}}</dd></div>
+<div><dt>{{tr "directives"}}</dt><dd>{{tr .Rewrite}} · {{tr "checkedFiles"}} {{.Files}}</dd></div>
+<div><dt>{{tr "attestation"}}</dt><dd>{{if .Direct}}{{tr "confirmed"}}{{else}}{{tr "unconfirmed"}}{{end}}</dd></div>
+<div><dt>Apache · configtest</dt><dd>{{if .Apache}}OK{{else}}{{tr "unverified"}}{{end}}</dd></div>
+<div><dt>UFW</dt><dd>{{if .UFW}}{{tr "running"}}{{else}}{{tr "unverified"}}{{end}} · IPv6 {{if .IPv6}}OK{{else}}{{tr "unverified"}}{{end}}</dd></div>
+<div><dt>Fail2ban · ping</dt><dd>{{if .Fail2ban}}OK{{else}}{{tr "unverified"}}{{end}}</dd></div>
+</dl>
+{{if not .Direct}}<p class="notice">{{tr "blocked"}} <code>/etc/aegisadmin-system/honeypots-direct</code></p>{{end}}
+{{if eq .Rewrite "detected"}}<p class="notice">{{tr "HP_REMOTEIP"}}</p>{{else if eq .Module "unknown"}}<p class="notice">{{tr "HP_MODULES"}}</p>{{else if eq .Rewrite "unknown"}}<p class="notice">{{tr "HP_INCLUDES"}}</p>{{end}}
+{{if .ProblemFile}}<p>{{tr "problemFile"}} <code>{{.ProblemFile}}</code></p>{{end}}
+<p class="muted">{{tr "diagHint"}} {{diagnosticHelp}}</p>
+</article>
+{{end}}
+{{if .Previewing}}
+<article class="content-card" id="hp-preview"><h2>{{tr "preview"}}</h2>
+{{if .Conflicts}}<p class="notice">{{tr "conflicts"}} · {{range .Conflicts}}<code>{{.}}</code> {{end}}</p>{{end}}
+{{range $name,$body:=.Preview}}<details><summary>{{$name}}</summary><pre>{{$body}}</pre></details>{{else}}<p>{{tr "disable"}}</p>{{end}}
+{{$blocked := and (eq .Config.Mode "protect") (not .Diagnostic.Ready)}}
+<form method="post" action="/honeypots">
+{{if $blocked}}<p class="notice">{{tr "locked"}} {{diagnosticHelp}}</p>
+{{else}}<input type="hidden" name="_token" value="{{.Token}}"><input type="hidden" name="payload" value="{{.Payload}}">
+<label><input required type="checkbox"> {{tr "confirm"}}</label>{{end}}
+<div class="form-actions hp-preview-actions">
+<a class="secondary-link" href="/honeypots">{{tr "cancel"}}</a>
+{{if not $blocked}}<button class="primary-button" name="command" value="apply">{{tr "apply"}}</button>{{end}}
+</div></form></article>
+{{end}}
+<section class="about-grid"><article class="content-card">
+<h2>{{tr "hits"}}</h2><dl class="detail-list">
+<dt>24 h</dt><dd>{{.Stats.Day}}</dd><dt>7 {{tr "days"}}</dt><dd>{{.Stats.Week}}</dd><dt>30 {{tr "days"}}</dt><dd>{{.Stats.Month}}</dd>
+<dt>{{tr "distinct"}}</dt><dd>{{.Stats.Distinct}}</dd><dt>{{tr "banned"}}</dt><dd>{{.BanCount}}</dd>
+{{range .Levels}}<dt>{{tr .}}</dt><dd>{{index $.Stats.Levels .}}</dd>{{end}}</dl></article>
+<article class="content-card"><h2>30 {{tr "days"}} · {{tr "hits"}}</h2>
+<svg viewBox="0 0 300 94" width="100%" height="130" role="img" aria-label="{{tr "hits"}}">
+{{range $i,$n:=.Stats.Days}}<rect x="{{left $i}}" y="{{top $n}}" width="8" height="{{height $n}}" fill="currentColor"><title>{{$n}}</title></rect>{{end}}</svg>
+<h3>{{tr "top"}}</h3>{{range .Stats.Top}}<div><code>{{.}}</code></div>{{else}}—{{end}}</article></section>
+<p class="muted">{{tr "limits"}} {{if .Stats.Partial}}{{tr "partial"}}{{end}}</p>
+<section class="about-grid">
+<article class="content-card"><details open><summary>{{tr "recent"}}</summary>
+{{range .Stats.Recent}}<p>{{stamp .At}} · {{tr .Level}} · {{.IP}} <code>{{.Host}}{{.Path}}</code></p>{{else}}—{{end}}</details></article>
+<article class="content-card"><details open><summary>{{tr "history"}}</summary>
+{{range .Stats.Bans}}<p>{{stamp .At}} · {{tr .Level}} · {{.IP}} · {{.Path}}</p>{{else}}—{{end}}</details>
+{{if .Stats.Repeat}}<h3>{{tr "repeat"}}</h3>{{range .Stats.Repeat}}<p><code>{{.}}</code></p>{{end}}{{end}}
+<div class="hp-jail-links">
+{{range .Levels}}<a class="secondary-link" href="/fail2ban?jail=aegisadmin-honeypot-{{.}}">Fail2ban · {{tr .}}</a> {{end}}
+</div></article></section>
+{{if not .Previewing}}
+<article class="content-card" id="hp-analysis">
+<h2>{{tr "analysis"}}</h2>
+<a class="secondary-link" href="/honeypots?analysis=1#hp-analysis">{{tr "scan"}}</a>
+{{with .Analysis}}
+<p>{{tr "files"}} <strong>{{.Files}}</strong> · {{tr "requests"}} <strong>{{.Requests}}</strong> · HTTP 404 <strong>{{.Missing}}</strong> · {{tr "ignored"}} <strong>{{.Ignored}}</strong></p>
+{{if .Partial}}<p class="notice">{{tr "partial"}} {{analysisHelp}}</p>{{end}}
+{{if not .Files}}<p>{{tr "noLogs"}}</p>{{else}}
+<p class="muted">{{tr "criteria"}} {{tr "ranked"}}</p>
+{{range .Suggestions}}
+<div class="hp-suggestion">
+<div><code>{{.Path}}</code><br><small>{{if .Host}}{{.Host}}{{else}}{{tr "unknownHost"}}{{end}}</small></div>
+<div>404 × <strong>{{.Count}}</strong> · {{tr "clients"}} <strong>{{.Distinct}}</strong><br><small>{{tr "last404"}} · {{stamp .Last}}</small></div>
+{{if and $.Edit .Host}}<button type="button" class="secondary-button" data-hp-draft="{{.Path}}" data-host="{{.Host}}">{{tr "draft"}}</button>{{end}}
+</div>
+{{else}}<p>{{tr "noSuggestions"}}</p>{{end}}
+{{end}}{{end}}
+</article>
+{{end}}
+<form method="post" action="/honeypots" id="hp-editor">
+<input type="hidden" name="_token" value="{{.Token}}"><input type="hidden" name="revision" value="{{.Config.Revision}}">
+<fieldset {{if not .Edit}}disabled{{end}}><article class="content-card">
+<h2>{{tr "settings"}}</h2><div class="selector-form"><label>{{tr "mode"}}
+<select name="mode"><option value="off">{{tr "off"}}</option><option value="observe" {{if eq .Config.Mode "observe"}}selected{{end}}>{{tr "observe"}}</option><option value="protect" {{if eq .Config.Mode "protect"}}selected{{end}}>{{tr "protect"}}</option></select></label></div>
+<p class="muted">{{tr "advice"}}</p>
+{{if and .Edit (eq .Config.Mode "off")}}<button type="button" class="secondary-button" id="hp-observe">{{tr "start"}}</button>{{end}}
+<section class="hp-allowlists" aria-labelledby="hp-allow-title">
+<h3 id="hp-allow-title">{{tr "allowlists"}}</h3>
+<p class="muted">{{tr "allowHelp"}}</p>
+{{if .ExemptionsChanged}}<p class="notice">{{tr "allowChanged"}}</p>{{end}}
+<div class="hp-allow-sources">
+<section aria-labelledby="hp-auto-title">
+<h4 id="hp-auto-title">{{tr "autoAllow"}} <small class="muted">{{tr "readonly"}}</small></h4>
+<p class="muted">{{tr "autoHint"}}</p>
+<ul>{{range .Automatic}}<li><code>{{.}}</code></li>{{else}}<li>—</li>{{end}}</ul>
+</section>
+<section aria-labelledby="hp-admin-title">
+<h4 id="hp-admin-title">{{tr "adminAllow"}} <small class="muted">{{tr "readonly"}}</small></h4>
+<p class="muted"><code>/etc/aegisadmin-system/honeypots-direct</code></p>
+{{if .Administrator}}<ul>{{range .Administrator}}<li><code>{{.}}</code></li>{{end}}</ul>
+{{else}}<p class="muted">{{tr "adminEmpty"}}</p>{{end}}
+</section>
+</div>
+<label class="hp-allow" for="hp-allow">{{tr "allow"}}{{if not .Edit}} · {{tr "readonly"}}{{end}}</label>
+<p id="hp-allow-hint" class="muted">{{tr "allowHint"}}</p>
+<textarea id="hp-allow" aria-describedby="hp-allow-hint" name="allow" rows="4" spellcheck="false" autocapitalize="off">{{.Config.Allow}}</textarea>
+</section>
+{{range $l:=.Levels}}{{$p:=index $.Config.Policies $l}}<details><summary>{{tr $l}} · {{$p.Attempts}} / {{$p.Window}} s · {{$p.Duration}} s</summary>
+<div class="selector-form">
+<label>{{tr "attempts"}}<input type="number" min="1" max="100" required name="{{$l}}attempts" value="{{$p.Attempts}}"></label>
+<label>{{tr "window"}} (s)<input type="number" required name="{{$l}}window" value="{{$p.Window}}"></label>
+<label>{{tr "duration"}} (s)<input type="number" required name="{{$l}}duration" value="{{$p.Duration}}"></label>
+<label><input type="checkbox" name="{{$l}}progressive" {{if $p.Progressive}}checked{{end}}> {{tr "progressive"}}</label>
+<label>{{tr "factor"}}<input type="number" required name="{{$l}}factor" value="{{$p.Factor}}"></label>
+<label>Maximum (s)<input type="number" required name="{{$l}}maximum" value="{{$p.Maximum}}"></label></div></details>{{end}}</article>
+<article class="content-card"><h2>{{tr "traps"}}</h2><p class="muted">{{tr "syntax"}}</p>
+<template id="hp-new"><div class="hp-trap" role="group" aria-label="{{tr "add"}}">
+<div class="hp-trap-fields"><input type="hidden" name="row">
+<label class="hp-toggle"><input name="active" type="checkbox"><span>{{tr "enabled"}}</span></label>
+<label><span>HTTP</span><input required name="path" placeholder="/example.php"></label>
+<label><span>Description</span><input name="description"></label>
+<label><span>{{tr "group"}}</span><select data-hp-group name="group">
+<option value="">{{tr "none"}}</option>
+{{range $.Groups}}<option value="{{.}}">{{.}}</option>{{end}}
+<option value="" data-custom>{{tr "newGroup"}}</option>
+</select></label>
+<label><span>VirtualHosts</span><input name="hosts" placeholder="{{tr "all"}}"></label>
+<label><span>{{tr "level"}}</span><select name="level">{{range .Levels}}<option value="{{.}}" {{if eq . "low"}}selected{{end}}>{{tr .}}</option>{{end}}</select></label>
+<div class="hp-trap-stats">—</div>
+<button type="button" class="danger-button" data-hp-remove>{{tr "remove"}}</button>
+<label data-hp-custom hidden>{{tr "groupName"}}<input name="customGroup" maxlength="40" required disabled></label></div></div></template>
+<label>{{tr "group"}} <select id="hp-group"><option value="">{{tr "all"}}</option></select></label>
+<div id="hp-rows">
+<div class="hp-trap-head" aria-hidden="true">
+<span>{{tr "enabled"}}</span><span>HTTP</span><span>Description</span><span>{{tr "group"}}</span>
+<span>VirtualHosts</span><span>{{tr "level"}}</span><span>{{tr "hits"}}</span><span>{{tr "action"}}</span>
+</div>
+{{range $i,$t:=.Config.Traps}}{{$h:=index $.Stats.Hits $i}}
+<div class="hp-trap" data-hp-row="{{$t.Group}}" role="group" aria-label="{{$t.Path}}">
+<div class="hp-trap-fields"><input type="hidden" name="row" value="{{$i}}">
+<label class="hp-toggle"><input type="checkbox" name="{{$i}}active" {{if $t.Active}}checked{{end}}><span>{{tr "enabled"}}</span></label>
+<label><span>HTTP</span><input name="{{$i}}path" required value="{{$t.Path}}"></label>
+<label><span>Description</span><input name="{{$i}}description" value="{{$t.Description}}"></label>
+<label><span>{{tr "group"}}</span><select data-hp-group name="{{$i}}group">
+<option value="">{{tr "none"}}</option>
+{{range $.Groups}}<option value="{{.}}" {{if eq . $t.Group}}selected{{end}}>{{.}}</option>{{end}}
+<option value="" data-custom>{{tr "newGroup"}}</option>
+</select></label>
+<label><span>VirtualHosts</span><input name="{{$i}}hosts" value="{{$t.Hosts}}" placeholder="{{tr "all"}}"></label>
+<label><span>{{tr "level"}}</span><select name="{{$i}}level">{{range $.Levels}}<option value="{{.}}" {{if eq $t.Level .}}selected{{end}}>{{tr .}}</option>{{end}}</select></label>
+<div class="hp-trap-stats"><span>{{tr "hits"}} </span><strong>{{$h.Count}}</strong> · {{stamp $h.Last}}</div>
+<button type="button" class="danger-button" data-hp-remove>{{tr "remove"}}</button>
+<label data-hp-custom hidden>{{tr "groupName"}}<input name="{{$i}}customGroup" maxlength="40" required disabled></label></div></div>
+{{end}}</div>
+{{if .Edit}}<p class="notice" id="hp-pending" role="status" hidden>{{tr "pending"}}</p>
+<button type="button" class="secondary-button" id="hp-add">{{tr "add"}}</button>
+<button class="primary-button" name="command" value="preview">{{tr "preview"}}</button>{{end}}</article></fieldset></form>
+{{if .Edit}}
+<dialog class="action-dialog" id="hp-delete" aria-labelledby="hp-delete-title" aria-describedby="hp-delete-path hp-delete-help">
+<form method="dialog">
+<h2 id="hp-delete-title">{{tr "removeTitle"}}</h2>
+<code id="hp-delete-path" data-empty="{{tr "emptyPath"}}"></code>
+<p id="hp-delete-help" data-saved="{{tr "removeHelp"}}" data-new="{{tr "discardHelp"}}"></p>
+<div class="form-actions">
+<button class="secondary-button" value="cancel" autofocus>{{tr "cancel"}}</button>
+<button class="danger-button" value="remove">{{tr "remove"}}</button>
+</div></form></dialog>
+{{end}}</main></body></html>

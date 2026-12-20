@@ -1,0 +1,13 @@
+<h1>Settings</h1>
+<p class="lead">Root configures application defaults, HTTPS access, SMTP and SQLite backups.</p>
+<h2 id="preferences">Default preferences</h2>
+<p>Set the sign-in language, default log and suggested certificate email, then save. Personal language preferences and an explicitly selected log take precedence.</p>
+<h2 id="smtp">SMTP server</h2>
+<p>Enter provider host, port, username and security mode. Enter a new password to change it or select the dedicated checkbox to clear it. Save the SMTP settings. The masked value does not reveal the encrypted secret. Version 0.2.105 stores settings for future notifications and does not send mail.</p>
+<h2 id="https">Dedicated HTTPS access</h2>
+<ol><li>Keep independent SSH access. Check server listener addresses, a free port and the actual client source.</li><li>Allow the new port in the firewall for that source before changing access.</li><li>Check enabled status, listening addresses, a port from 1024 to 65535 and the allowed IP or network.</li><li>Apply and test the new URL and certificate in another window before removing the old firewall allowance.</li></ol>
+<p>The default is 8443. Apache proxies to 127.0.0.1:9080 when installed. Otherwise Go serves HTTPS directly. This form does not change firewall rules. Verify another working HTTPS entry point before disabling dedicated access.</p>
+<h2 id="sqlite">Back up SQLite</h2>
+<p>Download a consistent backup. Encrypt and protect the file, which includes account and two-factor secrets. Protect the separate SMTP key, website data, system rules and MySQL databases independently. See <a href="sauvegardes.html">Cron backups</a>.</p>
+<h2 id="restauration">Restore a backup</h2>
+<p>Save the current database first and verify you have the credentials associated with the backup. Choose a compatible AegisAdmin SQLite file up to 20 MiB, confirm and restore. Sign in again and check accounts, permissions and settings. Integrity, migrations and a single active root account are checked before replacement. The last ten pre-restore safety copies are retained under /var/lib/aegisadmin/database/backups.</p>

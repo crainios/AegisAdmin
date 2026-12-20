@@ -1,0 +1,8 @@
+<h1>TLS certificates</h1>
+<p class="lead">Track Certbot certificates and renewal. Certbot operations require Actions permission.</p>
+<h2 id="lecture">Check domain coverage</h2>
+<p>Verify Certbot and the required plugin. Find the certificate by name, inspect the domains, key type and expiry. A valid certificate with 30 days or less remaining is marked for renewal. The local administration certificate may not be managed by Certbot.</p>
+<h2 id="renouvellement">Test renewal</h2>
+<ol><li>Inspect the automatic renewal timer, startup settings and last result.</li><li>Select Test renewal and open the action result. Check the exit code and Certbot output.</li><li>If needed, renew after a successful test. A routine run may leave certificates unchanged when none are due.</li><li>Compare the listed expiration date with the certificate presented by the live site.</li></ol>
+<h2 id="actions">Per-certificate actions</h2>
+<p>Reinstall redeploys an existing certificate. Renew targets the selected certificate. Verify all names before replacing it. Delete only after confirming that no VirtualHost or service still uses the files. If validation fails, check IPv4 and IPv6 DNS, reachability and filtering before retrying.</p>

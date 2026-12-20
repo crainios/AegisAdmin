@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -945,14 +946,14 @@ func TestApacheConsultationHidesActionsAndActionAllowsReload(t *testing.T) {
 }
 
 func TestCertbotIssueValuesNormalizeDomainsAndExplainInvalidValues(t *testing.T) {
-	domains, err := certbotIssueValues(" admin@example.org ", "Example.ORG, www.example.org example.org.")
+	domains, err := certbotIssueValues(" admin@example.org ", "Example.ORG, www.example.org example.org.", false)
 	if err != nil || len(domains) != 2 || domains[0] != "example.org" || domains[1] != "www.example.org" {
 		t.Fatalf("domains=%#v err=%v", domains, err)
 	}
-	if _, err = certbotIssueValues("admin@example.org", "server-local"); err == nil || !strings.Contains(err.Error(), "server-local") {
+	if _, err = certbotIssueValues("admin@example.org", "server-local", false); err == nil || !strings.Contains(err.Error(), "server-local") {
 		t.Fatalf("invalid domain error=%v", err)
 	}
-	if _, err = certbotIssueValues("admin", "example.org"); err == nil || !strings.Contains(err.Error(), "e-mail") {
+	if _, err = certbotIssueValues("admin", "example.org", false); err == nil || !strings.Contains(err.Error(), "e-mail") {
 		t.Fatalf("invalid email error=%v", err)
 	}
 }
@@ -1864,4 +1865,33 @@ func (f *fakeLoginUsers) CronResult(_ context.Context, id string) (webcron.Execu
 func readyChecks() ReadinessChecks {
 	ready := func() error { return nil }
 	return ReadinessChecks{Backend: ready, Database: ready}
+}
+
+func TestCertbotIssueWWWVariants(t *testing.T) {
+	for _, tc := range []struct {
+		name, input, want string
+		include           bool
+	}{
+		{"disabled", "sakado.org", "sakado.org", false},
+		{"apex", "sakado.org", "sakado.org www.sakado.org", true},
+		{"www", "WWW.Sakado.ORG.", "www.sakado.org sakado.org", true},
+		{"duplicates", "sakado.org www.sakado.org; sakado.org", "sakado.org www.sakado.org", true},
+		{"subdomain", "blog.sakado.org", "blog.sakado.org", true},
+		{"nested www", "www.blog.sakado.org", "www.blog.sakado.org", true},
+		{"multi-label suffix", "example.co.uk", "example.co.uk", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := certbotIssueValues("admin@example.org", tc.input, tc.include)
+			if err != nil || strings.Join(got, " ") != tc.want {
+				t.Fatalf("domains=%v err=%v", got, err)
+			}
+		})
+	}
+	domains := []string{}
+	for i := 0; i < 11; i++ {
+		domains = append(domains, fmt.Sprintf("example%d.org", i))
+	}
+	if _, err := certbotIssueValues("admin@example.org", strings.Join(domains, " "), true); err == nil {
+		t.Fatal("expected expanded domain limit error")
+	}
 }

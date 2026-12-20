@@ -1,6 +1,8 @@
 # État du projet AegisAdmin
 
-Dernière mise à jour : 27 septembre 2026 — version 0.2.94.
+Dernière mise à jour : 20 décembre 2026 — version 0.2.105.
+
+Le module [Honeypots HTTP](HONEYPOTS.fr.md) est disponible pour les essais. La protection est désactivée par défaut. L’analyse Apache propose des pièges inactifs à valider manuellement.
 
 ## Statut
 
@@ -304,3 +306,9 @@ La version 0.2.94 restaure les groupes secondaires du compte Unix cible avant
 l’exécution manuelle d’une tâche Cron. Une tâche exécutée comme `www-data`
 conserve ainsi, par exemple, son appartenance au groupe `adm` et les accès aux
 journaux système que l’administrateur lui a explicitement accordés.
+
+La version 0.2.95 ajoute au formulaire de certificat Apache une option pour
+inclure les variantes avec et sans `www`, décochée par défaut, et un aperçu des
+domaines demandés. Les doublons sont supprimés et les demandes sont limitées à
+20 noms. L’ajout automatique concerne les domaines simples ; les sous-domaines
+et les domaines à suffixe composé restent à saisir explicitement.

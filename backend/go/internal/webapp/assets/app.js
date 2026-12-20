@@ -14,8 +14,8 @@
     const tr = (key) => words[activeLanguage]?.[key] || words.fr[key] || key;
 
     const routesByLanguage = {
-        fr: [["Vue générale", [["⌂", "Tableau de bord", "/go/dashboard"]]], ["Supervision", [["◫", "Stockage", "/storage"], ["●", "Services", "/services"], ["↔", "Réseau", "/network"], ["≡", "Journaux", "/logs"]]], ["Services", [["◆", "Apache", "/apache"], ["PHP", "PHP", "/php"], ["DB", "MySQL", "/mysql"], ["◉", "Tor", "/tor"], ["▦", "Fail2ban", "/fail2ban"], ["▤", "Pare-feu", "/firewall"], ["◷", "Cron", "/cron"], ["◇", "Certificats TLS", "/certbot"]]], ["Administration", [["↑", "Mises à jour", "/updates"], ["♙", "Utilisateurs", "/users"], ["▦", "Modules", "/modules"], ["⚙", "Paramètres", "/setting"], ["≣", "Config. serveur", "/configuration"], ["i", "À propos", "/about"]]]],
-        en: [["Overview", [["⌂", "Dashboard", "/go/dashboard"]]], ["Monitoring", [["◫", "Storage", "/storage"], ["●", "Services", "/services"], ["↔", "Network", "/network"], ["≡", "Logs", "/logs"]]], ["Services", [["◆", "Apache", "/apache"], ["PHP", "PHP", "/php"], ["DB", "MySQL", "/mysql"], ["◉", "Tor", "/tor"], ["▦", "Fail2ban", "/fail2ban"], ["▤", "Firewall", "/firewall"], ["◷", "Cron", "/cron"], ["◇", "TLS certificates", "/certbot"]]], ["Administration", [["↑", "Updates", "/updates"], ["♙", "Users", "/users"], ["▦", "Modules", "/modules"], ["⚙", "Settings", "/setting"], ["≣", "Server config.", "/configuration"], ["i", "About", "/about"]]]]
+        fr: [["Vue générale", [["⌂", "Tableau de bord", "/go/dashboard"]]], ["Supervision", [["◫", "Stockage", "/storage"], ["●", "Services", "/services"], ["↔", "Réseau", "/network"], ["≡", "Journaux", "/logs"]]], ["Services", [["◆", "Apache", "/apache"], ["PHP", "PHP", "/php"], ["DB", "MySQL", "/mysql"], ["◉", "Tor", "/tor"], ["◷", "Cron", "/cron"], ["◇", "Certificats TLS", "/certbot"]]], ["Sécurité", [["▦", "Fail2ban", "/fail2ban"], ["▤", "Pare-feu", "/firewall"], ["◎", "Pots de miel", "/honeypots"]]], ["Administration", [["↑", "Mises à jour", "/updates"], ["♙", "Utilisateurs", "/users"], ["▦", "Modules", "/modules"], ["⚙", "Paramètres", "/setting"], ["≣", "Config. serveur", "/configuration"], ["i", "À propos", "/about"]]]],
+        en: [["Overview", [["⌂", "Dashboard", "/go/dashboard"]]], ["Monitoring", [["◫", "Storage", "/storage"], ["●", "Services", "/services"], ["↔", "Network", "/network"], ["≡", "Logs", "/logs"]]], ["Services", [["◆", "Apache", "/apache"], ["PHP", "PHP", "/php"], ["DB", "MySQL", "/mysql"], ["◉", "Tor", "/tor"], ["◷", "Cron", "/cron"], ["◇", "TLS certificates", "/certbot"]]], ["Security", [["▦", "Fail2ban", "/fail2ban"], ["▤", "Firewall", "/firewall"], ["◎", "Honeypots", "/honeypots"]]], ["Administration", [["↑", "Updates", "/updates"], ["♙", "Users", "/users"], ["▦", "Modules", "/modules"], ["⚙", "Settings", "/setting"], ["≣", "Server config.", "/configuration"], ["i", "About", "/about"]]]]
     };
     const routes = routesByLanguage[activeLanguage] || routesByLanguage.fr;
     const translatedRoutes = new Map(routes.flatMap(([, links]) => links.map(([, label, route]) => [route, label])));
@@ -515,6 +515,27 @@
     apacheCreateDialog?.querySelector("[data-apache-create-close]")?.addEventListener("click", () => apacheCreateDialog.close());
     apacheEditDialog?.querySelector("[data-apache-edit-close]")?.addEventListener("click", () => apacheEditDialog.close());
     apacheCertificateDialog?.querySelector("[data-apache-certificate-close]")?.addEventListener("click", () => apacheCertificateDialog.close());
+    const certificateDomainsInput = apacheCertificateDialog?.querySelector("[name=domains]");
+    const certificateWWW = apacheCertificateDialog?.querySelector("[name=include_www]");
+    const updateCertificateDomains = () => {
+        const list = apacheCertificateDialog?.querySelector("[data-apache-certificate-domains]");
+        if (!list) return;
+        const domains = [...new Set((certificateDomainsInput.value || "").split(/[\s,;]+/).filter(Boolean).map((value) => value.toLowerCase().replace(/\.$/, "")))];
+        if (certificateWWW.checked) {
+            [...domains].forEach((domain) => {
+                const base = domain.replace(/^www\./, "");
+                if (base.split(".").length !== 2 || base.length > 249) return;
+                const variant = domain === base ? `www.${base}` : base;
+                if (!domains.includes(variant)) domains.push(variant);
+            });
+        }
+        list.replaceChildren(...domains.map((domain) => {
+            const item = document.createElement("li"); item.textContent = domain; return item;
+        }));
+    };
+    certificateDomainsInput?.addEventListener("input", updateCertificateDomains);
+    certificateWWW?.addEventListener("change", updateCertificateDomains);
+    updateCertificateDomains();
     const apacheSiteType = apacheCreateDialog?.querySelector("[data-apache-site-type]");
     const updateApacheSiteType = () => {
         const proxy = apacheSiteType?.value === "proxy";
@@ -544,6 +565,8 @@
             }
             if (action === "certificate" && apacheCertificateDialog) {
                 apacheCertificateDialog.querySelector("[name=domains]").value = select.dataset.domains;
+                certificateWWW.checked = false;
+                updateCertificateDomains();
                 apacheCertificateDialog.showModal(); return;
             }
             if (action === "delete" && !window.confirm(`${tr("apacheDelete")} ${select.dataset.filename}?`)) return;
@@ -980,3 +1003,80 @@
         });
     }
 }());
+
+(() => {
+    const groups = document.getElementById("hp-group");
+    if (!groups) return;
+    const rows = Array.from(document.querySelectorAll("[data-hp-row]"));
+    for (const group of new Set(rows.map(row => row.dataset.hpRow).filter(Boolean))) {
+        groups.add(new Option(group, group));
+    }
+    groups.addEventListener("change", () => {
+        rows.forEach(row => { row.hidden = !!groups.value && row.dataset.hpRow !== groups.value; });
+    });
+    document.getElementById("hp-observe")?.addEventListener("click", () => {
+        document.querySelector("#hp-editor select[name=mode]").value = "observe";
+    });
+    document.getElementById("hp-rows").addEventListener("change", event => {
+        const select = event.target;
+        if (!select.matches("[data-hp-group]")) return;
+        const label = select.closest(".hp-trap-fields").querySelector("[data-hp-custom]");
+        const input = label.querySelector("input");
+        label.hidden = input.disabled = !select.selectedOptions[0].hasAttribute("data-custom");
+        if (!input.disabled) input.focus();
+    });
+    const add = document.getElementById("hp-add");
+    if (!add) return;
+    const list = document.getElementById("hp-rows");
+    const dialog = document.getElementById("hp-delete");
+    const pathLabel = document.getElementById("hp-delete-path");
+    const help = document.getElementById("hp-delete-help");
+    let pendingRow = null;
+    list.addEventListener("click", event => {
+        const button = event.target.closest("[data-hp-remove]");
+        if (!button) return;
+        pendingRow = button.closest(".hp-trap");
+        const path = pendingRow.querySelector('input[name$="path"]');
+        pathLabel.textContent = path.defaultValue || path.value.trim() || pathLabel.dataset.empty;
+        help.textContent = pendingRow.hasAttribute("data-hp-row") ? help.dataset.saved : help.dataset.new;
+        dialog.returnValue = "";
+        dialog.showModal();
+    });
+    dialog.addEventListener("close", () => {
+        const row = pendingRow;
+        pendingRow = null;
+        if (!row || dialog.returnValue !== "remove") return;
+        if (row.hasAttribute("data-hp-row")) {
+            document.getElementById("hp-preview")?.remove();
+            document.getElementById("hp-pending").hidden = false;
+        }
+        const draft = drafts.get(row);
+        if (draft) draft.disabled = false;
+        row.remove();
+        add.focus({preventScroll: true});
+    });
+    let count = 0;
+    const drafts = new WeakMap();
+    function addTrap(source) {
+        const row = document.getElementById("hp-new").content.cloneNode(true);
+        const key = "new" + count++;
+        row.querySelectorAll("[name]").forEach(field => {
+            if (field.name === "row") field.value = key;
+            else field.name = key + field.name;
+        });
+        const path = row.querySelector('input[required]');
+        if (source) {
+            path.value = source.dataset.hpDraft;
+            row.querySelector('[name="' + key + 'hosts"]').value = source.dataset.host;
+            drafts.set(row.firstElementChild, source);
+            source.disabled = true;
+            document.getElementById("hp-pending").hidden = false;
+        }
+        list.append(row);
+        path.focus();
+    }
+    add.addEventListener("click", () => addTrap());
+    document.querySelectorAll("[data-hp-draft]").forEach(button => {
+        button.addEventListener("click", () => addTrap(button));
+    });
+})();

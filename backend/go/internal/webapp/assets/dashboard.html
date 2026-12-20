@@ -14,10 +14,12 @@
                 <h1>{{T:dashboard.title}}</h1>
                 <p class="muted">{{T:dashboard.session}} <strong>{{USER}}</strong> · Version {{VERSION}}</p>
             </div>
+            <div class="header-actions">
             <form method="post" action="/logout">
                 <input type="hidden" name="_token" value="{{CSRF}}">
                 <button class="secondary-button" type="submit">{{T:common.logout}}</button>
             </form>
+            </div>
         </header>
         <section class="dashboard-section" aria-labelledby="system-information-title">
             <h2 id="system-information-title">{{T:dashboard.system.title}}</h2>

@@ -232,6 +232,7 @@ type Dependencies struct {
 	Tor              TorProvider
 	Apache           ApacheProvider
 	Fail2ban         Fail2banProvider
+	Honeypots        webfail2ban.Backend
 	Firewall         FirewallProvider
 	Cron             CronProvider
 	Certbot          CertbotProvider
@@ -262,6 +263,7 @@ type application struct {
 	torPage                   string
 	apachePage                string
 	fail2banPage              string
+	honeypotsPage             string
 	firewallPage              string
 	cronPage                  string
 	certbotPage               string
@@ -350,6 +352,8 @@ func Handler(dependencies Dependencies) http.Handler {
 	mux.HandleFunc("GET /apache/sites/{id}", app.apacheSite)
 	mux.HandleFunc("POST /apache/{action}", app.apacheAction)
 	mux.HandleFunc("GET /fail2ban", app.fail2ban)
+	mux.HandleFunc("GET /honeypots", app.honeypots)
+	mux.HandleFunc("POST /honeypots", app.honeypots)
 	mux.HandleFunc("POST /fail2ban/{action}", app.fail2banAction)
 	mux.HandleFunc("GET /firewall", app.firewall)
 	mux.HandleFunc("POST /firewall/{action}", app.firewallAction)
@@ -438,6 +442,7 @@ func newApplication(assets fs.FS, dependencies Dependencies) *application {
 		torPage:                   read("tor.html"),
 		apachePage:                read("apache.html"),
 		fail2banPage:              read("fail2ban.html"),
+		honeypotsPage:             read("honeypots.html"),
 		firewallPage:              read("firewall.html"),
 		cronPage:                  read("cron.html"),
 		certbotPage:               read("certbot.html"),
@@ -640,7 +645,7 @@ func (a *application) dashboard(response http.ResponseWriter, request *http.Requ
 		"{{RESOURCES}}", renderOverview(localizeDashboardCards(filterDashboardCards(snapshot.Cards, false), language)),
 		"{{SUPERVISION}}", renderOverview(localizeDashboardCards(filterDashboardCards(snapshot.Cards, true), language)),
 	).Replace(i18n.Localize(a.dashboardPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "dashboard")
 }
 
 func (a *application) dashboardResources(response http.ResponseWriter, request *http.Request) {
@@ -761,7 +766,7 @@ func (a *application) processes(response http.ResponseWriter, request *http.Requ
 		notice = `<p class="notice">` + html.EscapeString(fmt.Sprintf(i18n.Text(language, "processes.truncated"), strconv.FormatInt(snapshot.Returned, 10), strconv.FormatInt(snapshot.Total, 10))) + `</p>`
 	}
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{TOTAL}}", strconv.FormatInt(snapshot.Total, 10), "{{RETURNED}}", strconv.FormatInt(snapshot.Returned, 10), "{{LIMIT}}", strconv.FormatInt(snapshot.Limit, 10), "{{NOTICE}}", notice, "{{PROCESSES}}", rows).Replace(i18n.Localize(a.processesPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "processes")
 }
 
 func renderProcesses(processes []webdashboard.Process, language string) string {
@@ -910,6 +915,9 @@ func (a *application) navigationMenu(response http.ResponseWriter, request *http
 		for _, module := range category.Modules {
 			route := goModuleRoute(module.Key)
 			if route != "" {
+				if module.Key == "honeypots" {
+					module.Name = i18n.Text(language, "hp.title")
+				}
 				item.Modules = append(item.Modules, menuModule{Name: module.Name, Icon: module.Icon, Route: route})
 			}
 		}
@@ -921,7 +929,7 @@ func (a *application) navigationMenu(response http.ResponseWriter, request *http
 }
 
 func goModuleRoute(key string) string {
-	routes := map[string]string{"dashboard": "/go/dashboard", "storage": "/storage", "services": "/services", "network": "/network", "processes": "/processes", "logs": "/logs", "about": "/about", "php": "/php", "mysql": "/mysql", "tor": "/tor", "apache": "/apache", "fail2ban": "/fail2ban", "firewall": "/firewall", "cron": "/cron", "certbot": "/certbot", "updates": "/updates", "users": "/users", "modules": "/modules", "setting": "/setting", "configuration": "/configuration"}
+	routes := map[string]string{"dashboard": "/go/dashboard", "storage": "/storage", "services": "/services", "network": "/network", "processes": "/processes", "logs": "/logs", "about": "/about", "php": "/php", "mysql": "/mysql", "tor": "/tor", "apache": "/apache", "honeypots": "/honeypots", "fail2ban": "/fail2ban", "firewall": "/firewall", "cron": "/cron", "certbot": "/certbot", "updates": "/updates", "users": "/users", "modules": "/modules", "setting": "/setting", "configuration": "/configuration"}
 	return routes[key]
 }
 
@@ -981,7 +989,7 @@ func (a *application) storage(response http.ResponseWriter, request *http.Reques
 		"{{SUMMARY}}", renderStorageSummary(snapshot.Summary, language),
 		"{{MOUNTS}}", renderStorageMounts(snapshot.Mounts, language),
 	).Replace(i18n.Localize(a.storagePage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "storage")
 }
 
 func renderStorageSummary(summary webstorage.Summary, language string) string {
@@ -1106,7 +1114,7 @@ func (a *application) services(response http.ResponseWriter, request *http.Reque
 		"{{ACTION_HEADER}}", actionHeader,
 		"{{SERVICES}}", renderServices(snapshot.Services, session.CSRFToken, canAct, language),
 	).Replace(i18n.Localize(a.servicesPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "services")
 }
 
 func (a *application) restartService(response http.ResponseWriter, request *http.Request) {
@@ -1276,7 +1284,7 @@ func (a *application) network(response http.ResponseWriter, request *http.Reques
 		"{{INTERFACES}}", renderNetworkInterfaces(snapshot.Interfaces, snapshot.Selected, language),
 		"{{DETAILS}}", renderNetworkDetails(snapshot.Selected, language),
 	).Replace(i18n.Localize(a.networkPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "network")
 }
 
 func renderNetworkSummary(summary webnetwork.Summary, language string) string {
@@ -1444,7 +1452,7 @@ func (a *application) logs(response http.ResponseWriter, request *http.Request) 
 		"{{RESULTS}}", html.EscapeString(results),
 		"{{LINES}}", html.EscapeString(lineContent),
 	).Replace(i18n.Localize(a.logsPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "logs")
 }
 
 func renderLogLevels(selectedLevel, language string) string {
@@ -1539,7 +1547,7 @@ func (a *application) about(response http.ResponseWriter, request *http.Request)
 		"{{CSRF}}", html.EscapeString(session.CSRFToken),
 		"{{AGPL_URL}}", agplURL,
 	).Replace(i18n.Localize(a.aboutPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "about")
 }
 
 func (a *application) php(response http.ResponseWriter, request *http.Request) {
@@ -1579,7 +1587,7 @@ func (a *application) php(response http.ResponseWriter, request *http.Request) {
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice,
 		"{{CLI_VERSION}}", html.EscapeString(snapshot.CLI.Version), "{{CLI_SAPI}}", html.EscapeString(snapshot.CLI.SAPI), "{{CLI_INI}}", html.EscapeString(localizeUnavailable(snapshot.CLI.IniFile, language)), "{{CLI_SCAN}}", html.EscapeString(localizeUnavailable(snapshot.CLI.ScanDir, language)),
 		"{{ACTION_HEADER}}", actionHeader, "{{INSTANCES}}", renderPHPInstances(snapshot.Instances, session.CSRFToken, canAct, language)).Replace(i18n.Localize(a.phpPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "php")
 }
 
 func (a *application) restartPHP(response http.ResponseWriter, request *http.Request) {
@@ -1687,7 +1695,7 @@ func (a *application) mysql(response http.ResponseWriter, request *http.Request)
 	language := a.languageForUser(ctx, user.ID)
 	if !snapshot.Server.Service.Exists {
 		page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", `<p class="notice">`+html.EscapeString(i18n.Text(language, "mysql.not_installed"))+`</p>`, "{{RESTART}}", "", "{{SERVER}}", renderMySQLServer(snapshot.Server, language), "{{METRICS_HOOK}}", "", "{{METRICS}}", renderMySQLMetrics(snapshot.Metrics, language), "{{DATABASES}}", renderMySQLDatabases(nil, language)).Replace(i18n.Localize(a.mysqlPage, language))
-		writeHTML(response, page, http.StatusOK)
+		writeModuleHTML(response, page, http.StatusOK, language, "mysql")
 		return
 	}
 	canAct := level == "action" || level == "modify"
@@ -1703,7 +1711,7 @@ func (a *application) mysql(response http.ResponseWriter, request *http.Request)
 		notice += `<p class="notice notice--warning">` + html.EscapeString(localizeMySQLWarning(warning, language)) + `</p>`
 	}
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice, "{{RESTART}}", restart, "{{SERVER}}", renderMySQLServer(snapshot.Server, language), "{{METRICS_HOOK}}", ` data-mysql-metrics data-mysql-metrics-url="/mysql/metrics" data-mysql-metrics-interval="2000"`, "{{METRICS}}", renderMySQLMetrics(snapshot.Metrics, language), "{{DATABASES}}", renderMySQLDatabases(snapshot.Databases, language)).Replace(i18n.Localize(a.mysqlPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "mysql")
 }
 func (a *application) restartMySQL(response http.ResponseWriter, request *http.Request) {
 	session, user, found := a.authenticatedUser(response, request)
@@ -1900,7 +1908,7 @@ func (a *application) tor(response http.ResponseWriter, request *http.Request) {
 		config := `<span class="status-badge status-badge--neutral">` + html.EscapeString(unavailable) + `</span><p>` + html.EscapeString(i18n.Text(language, "tor.install_help")) + `</p>`
 		status := renderMetricPairs([][2]string{{i18n.Text(language, "tor.bootstrap"), unavailable}, {i18n.Text(language, "tor.memory"), unavailable}, {i18n.Text(language, "tor.tasks"), unavailable}, {i18n.Text(language, "tor.main_pid"), unavailable}})
 		page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", `<p class="notice">`+html.EscapeString(i18n.Text(language, "tor.module_available"))+`</p>`, "{{INFO}}", info, "{{CONFIG}}", config, "{{ACTIONS}}", "", "{{INSTANCE_TITLE}}", html.EscapeString(i18n.Text(language, "tor.service")), "{{STATUS}}", status, "{{ONIONS}}", renderOnions(nil, language)).Replace(i18n.Localize(a.torPage, language))
-		writeHTML(response, page, http.StatusOK)
+		writeModuleHTML(response, page, http.StatusOK, language, "tor")
 		return
 	}
 	canAct := level == "action" || level == "modify"
@@ -1927,7 +1935,7 @@ func (a *application) tor(response http.ResponseWriter, request *http.Request) {
 	info := renderPairs([][2]string{{i18n.Text(language, "tor.version"), s.Info.Product + " " + s.Info.Version}, {i18n.Text(language, "tor.configuration"), s.Info.ConfigFile}, {i18n.Text(language, "tor.service"), s.Info.Service}, {i18n.Text(language, "tor.unit"), s.Info.Unit}})
 	status := renderMetricPairs([][2]string{{i18n.Text(language, "tor.bootstrap"), bootstrap}, {i18n.Text(language, "tor.memory"), formatByteCountForLanguage(s.Status.Memory, language)}, {i18n.Text(language, "tor.tasks"), formatIntegerForLanguage(s.Status.Tasks, language)}, {i18n.Text(language, "tor.main_pid"), strconv.FormatInt(s.Status.MainPID, 10)}})
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice, "{{INFO}}", info, "{{CONFIG}}", config, "{{ACTIONS}}", actions, "{{INSTANCE_TITLE}}", html.EscapeString(i18n.Text(language, "tor.instance"))+" "+html.EscapeString(s.Info.Service), "{{STATUS}}", status, "{{ONIONS}}", renderOnions(s.Services, language)).Replace(i18n.Localize(a.torPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "tor")
 }
 func (a *application) torAction(response http.ResponseWriter, request *http.Request) {
 	session, user, found := a.authenticatedUser(response, request)
@@ -2016,7 +2024,7 @@ func (a *application) apache(response http.ResponseWriter, request *http.Request
 	language := a.languageForUser(ctx, user.ID)
 	if !s.Installed && s.Version == "" {
 		page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", `<p class="notice">`+html.EscapeString(i18n.Text(language, "apache.not_installed_notice"))+`</p>`, "{{INFO}}", renderPairs([][2]string{{i18n.Text(language, "apache.installation"), i18n.Text(language, "apache.not_installed")}}), "{{CONFIG}}", `<span class="status-badge status-badge--neutral">`+html.EscapeString(i18n.Text(language, "apache.unavailable"))+`</span><p>`+html.EscapeString(i18n.Text(language, "apache.install_help"))+`</p>`, "{{ACTIONS}}", "", "{{SUMMARY}}", renderMetricPairs([][2]string{{i18n.Text(language, "apache.vhosts"), "0"}, {i18n.Text(language, "apache.sites"), "0"}, {i18n.Text(language, "apache.modules"), "0"}, {i18n.Text(language, "apache.active_sites"), "0"}}), "{{VHOSTS}}", renderVHosts(nil, language), "{{SITE_ACTIONS}}", renderApacheSites(nil, session.CSRFToken, false, language), "{{CREATE_SITE}}", "").Replace(i18n.Localize(a.apachePage, language))
-		writeHTML(response, page, http.StatusOK)
+		writeModuleHTML(response, page, http.StatusOK, language, "apache")
 		return
 	}
 	canAct := level == "action" || level == "modify"
@@ -2039,11 +2047,11 @@ func (a *application) apache(response http.ResponseWriter, request *http.Request
 	} else if action != "" {
 		notice = `<p class="notice notice--success">` + html.EscapeString(i18n.Text(language, "apache.operation_done")) + `</p>`
 	} else if message := request.URL.Query().Get("error"); message != "" {
-		notice = `<p class="notice notice--danger">` + html.EscapeString(message) + `</p>`
+		notice = `<p class="notice notice--danger">` + html.EscapeString(message) + " " + guideLink(language, "apache#modifier", "troubleshoot") + `</p>`
 	}
 	summary := renderMetricPairs([][2]string{{i18n.Text(language, "apache.vhosts"), strconv.Itoa(len(s.VHosts))}, {i18n.Text(language, "apache.sites"), strconv.Itoa(len(s.Sites))}, {i18n.Text(language, "apache.modules"), strconv.Itoa(len(s.Modules))}, {i18n.Text(language, "apache.active_sites"), strconv.Itoa(enabledSites(s.Sites))}})
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice, "{{INFO}}", renderPairs([][2]string{{i18n.Text(language, "apache.version"), s.Version}, {i18n.Text(language, "apache.build"), s.Built}}), "{{CONFIG}}", config, "{{ACTIONS}}", actions, "{{SUMMARY}}", summary, "{{VHOSTS}}", renderVHosts(s.VHosts, language), "{{SITE_ACTIONS}}", renderApacheSites(s.Sites, session.CSRFToken, canModify, language), "{{CREATE_SITE}}", renderApacheCreate(session.CSRFToken, canModify, language)).Replace(i18n.Localize(a.apachePage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "apache")
 }
 
 func (a *application) apacheSite(response http.ResponseWriter, request *http.Request) {
@@ -2106,7 +2114,7 @@ func (a *application) apacheAction(response http.ResponseWriter, request *http.R
 	} else if action == "reload" || action == "restart" {
 		err = a.dependencies.Apache.ApacheAction(ctx, action)
 	} else if action == "issue-certificate" {
-		domains, validationErr := certbotIssueValues(request.PostForm.Get("email"), request.PostForm.Get("domains"))
+		domains, validationErr := certbotIssueValues(request.PostForm.Get("email"), request.PostForm.Get("domains"), request.PostForm.Get("include_www") == "1")
 		if validationErr != nil {
 			err = validationErr
 		} else if a.dependencies.Certbot == nil || len(domains) == 0 {
@@ -2152,7 +2160,7 @@ var apacheHostPattern = regexp.MustCompile(`^(?:\*\.)?[A-Za-z0-9](?:[A-Za-z0-9.-
 var certbotDomainPattern = regexp.MustCompile(`^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z](?:[a-z0-9-]{0,61}[a-z0-9])?$`)
 var certbotEmailPattern = regexp.MustCompile(`^[A-Za-z0-9.!#$%&'*+/=?^_{}|~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$`)
 
-func certbotIssueValues(email, rawDomains string) ([]string, error) {
+func certbotIssueValues(email, rawDomains string, includeWWW bool) ([]string, error) {
 	email = strings.TrimSpace(email)
 	if len(email) < 3 || len(email) > 254 || !certbotEmailPattern.MatchString(email) {
 		return nil, errors.New("L’adresse e-mail indiquée pour Certbot est invalide.")
@@ -2170,6 +2178,26 @@ func certbotIssueValues(email, rawDomains string) ([]string, error) {
 	}
 	if len(domains) == 0 {
 		return nil, errors.New("Au moins un domaine doit être indiqué pour Certbot.")
+	}
+	if includeWWW {
+		for _, domain := range slices.Clone(domains) {
+			base := strings.TrimPrefix(domain, "www.")
+			// Only expand simple apex names; leave subdomains and multi-label suffixes explicit.
+			if strings.Count(base, ".") != 1 || len(base) > 249 {
+				continue
+			}
+			variant := "www." + base
+			if domain != base {
+				variant = base
+			}
+			if !seen[variant] {
+				seen[variant] = true
+				domains = append(domains, variant)
+			}
+		}
+	}
+	if len(domains) > 20 {
+		return nil, errors.New("Un certificat peut contenir au maximum 20 domaines.")
 	}
 	return domains, nil
 }
@@ -2260,7 +2288,7 @@ func renderApacheCreate(token string, canModify bool, language string) string {
 	return `<button class="primary-button" type="button" data-apache-create-open>` + t("apache.add_site") + `</button>
 <dialog class="action-dialog action-dialog--wide" data-apache-create-dialog><form method="post" action="/apache/create"><input type="hidden" name="_token" value="` + html.EscapeString(token) + `"><h2>` + t("apache.add_site_title") + `</h2><label>` + t("apache.site_type") + `<select name="site_type" data-apache-site-type><option value="website">` + t("apache.website") + `</option><option value="proxy">` + t("apache.reverse_proxy") + `</option></select></label><label>` + t("apache.domain_name") + `<input name="server_name" required placeholder="example.org"></label><label>` + t("apache.domain_aliases") + `<input name="aliases" placeholder="www.example.org"></label><fieldset data-apache-website-fields><label>DocumentRoot<input name="document_root" value="/var/www/" required></label><label>AllowOverride<select name="allow_override"><option value="None">None</option><option value="All">All</option></select></label><label class="check-row"><input type="checkbox" name="follow_sym_links" value="1" checked> ` + t("apache.follow_symlinks") + `</label></fieldset><fieldset data-apache-proxy-fields hidden><label>` + t("apache.target_url") + `<input type="url" name="target_url" placeholder="http://127.0.0.1:3000"></label></fieldset><div class="dialog-actions"><button class="secondary-button" type="button" data-apache-create-close>` + t("apache.cancel") + `</button><button class="primary-button" type="submit">` + t("apache.create_validate") + `</button></div></form></dialog>
 <dialog class="action-dialog action-dialog--wide" data-apache-edit-dialog><form method="post" action="/apache/update"><input type="hidden" name="_token" value="` + html.EscapeString(token) + `"><input type="hidden" name="config_id"><h2>` + t("apache.edit_vhost") + `</h2><p class="muted" data-apache-edit-filename></p><label>` + t("apache.configuration") + `<textarea name="content" rows="20" required spellcheck="false"></textarea></label><div class="dialog-actions"><button class="secondary-button" type="button" data-apache-edit-close>` + t("apache.cancel") + `</button><button class="primary-button" type="submit">` + t("apache.save_validate") + `</button></div></form></dialog>
-<dialog class="action-dialog" data-apache-certificate-dialog><form method="post" action="/apache/issue-certificate"><input type="hidden" name="_token" value="` + html.EscapeString(token) + `"><h2>` + t("apache.certificate") + `</h2><label>` + t("apache.domains") + `<input name="domains" required></label><label>` + t("apache.email") + `<input type="email" name="email" required></label><label class="check-row"><input type="checkbox" name="redirect" value="1" checked> ` + t("apache.redirect_https") + `</label><div class="dialog-actions"><button class="secondary-button" type="button" data-apache-certificate-close>` + t("apache.cancel") + `</button><button class="primary-button" type="submit">` + t("apache.run_certbot") + `</button></div></form></dialog>`
+<dialog class="action-dialog" data-apache-certificate-dialog><form method="post" action="/apache/issue-certificate"><input type="hidden" name="_token" value="` + html.EscapeString(token) + `"><h2>` + t("apache.certificate") + `</h2><label>` + t("apache.domains") + `<input name="domains" required></label><label class="check-row"><input type="checkbox" name="include_www" value="1"> ` + t("apache.include_www") + `</label><p class="muted">` + t("apache.include_www_help") + `</p><p>` + t("apache.certificate_domains") + `</p><ul data-apache-certificate-domains aria-live="polite"></ul><label>` + t("apache.email") + `<input type="email" name="email" required></label><label class="check-row"><input type="checkbox" name="redirect" value="1" checked> ` + t("apache.redirect_https") + `</label><div class="dialog-actions"><button class="secondary-button" type="button" data-apache-certificate-close>` + t("apache.cancel") + `</button><button class="primary-button" type="submit">` + t("apache.run_certbot") + `</button></div></form></dialog>`
 }
 func renderVHosts(items []webapache.VHost, language string) string {
 	if len(items) == 0 {
@@ -2305,7 +2333,7 @@ func (a *application) fail2ban(response http.ResponseWriter, request *http.Reque
 	token := html.EscapeString(session.CSRFToken)
 	if !s.Installed {
 		page := strings.NewReplacer("{{CSRF}}", token, "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", `<p class="notice">`+html.EscapeString(i18n.Text(language, "fail2ban.not_installed_notice"))+`</p>`, "{{INFO}}", renderPairs([][2]string{{i18n.Text(language, "common.status"), i18n.Text(language, "fail2ban.not_installed")}, {i18n.Text(language, "fail2ban.autostart"), i18n.Text(language, "common.no")}, {i18n.Text(language, "fail2ban.jails"), "0"}}), "{{SERVICE_ACTIONS}}", "", "{{CONFIG}}", `<span class="status-badge status-badge--neutral">`+html.EscapeString(i18n.Text(language, "fail2ban.unavailable"))+`</span><p>`+html.EscapeString(i18n.Text(language, "fail2ban.install_help"))+`</p>`, "{{JAIL_SELECTOR}}", renderJailSelector(nil, "", language), "{{JAIL}}", "", "{{MODIFY_ACTIONS}}", "").Replace(i18n.Localize(a.fail2banPage, language))
-		writeHTML(response, page, http.StatusOK)
+		writeModuleHTML(response, page, http.StatusOK, language, "fail2ban")
 		return
 	}
 	serviceActions := ""
@@ -2334,7 +2362,7 @@ func (a *application) fail2ban(response http.ResponseWriter, request *http.Reque
 		}
 	}
 	page := strings.NewReplacer("{{CSRF}}", token, "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice, "{{INFO}}", renderPairs([][2]string{{i18n.Text(language, "common.version"), s.Info.Product + " " + s.Info.Version}, {i18n.Text(language, "common.status"), state}, {i18n.Text(language, "fail2ban.autostart"), yesNoForLanguage(s.Status.Enabled, language)}, {i18n.Text(language, "fail2ban.jails"), formatIntegerForLanguage(int64(len(s.Status.Jails)), language)}}), "{{SERVICE_ACTIONS}}", serviceActions, "{{CONFIG}}", `<span class="status-badge status-badge--`+configClass+`">`+html.EscapeString(configMessage)+`</span>`, "{{JAIL_SELECTOR}}", selector, "{{JAIL}}", jail, "{{MODIFY_ACTIONS}}", modify).Replace(i18n.Localize(a.fail2banPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "fail2ban")
 }
 func (a *application) fail2banAction(response http.ResponseWriter, request *http.Request) {
 	session, user, found := a.authenticatedUser(response, request)
@@ -2392,6 +2420,9 @@ func renderJail(s webfail2ban.Snapshot, token string, modify bool, language stri
 	details := renderMetricPairs([][2]string{{i18n.Text(language, "fail2ban.current_failed"), formatIntegerForLanguage(j.CurrentlyFailed, language)}, {i18n.Text(language, "fail2ban.total_failed"), formatIntegerForLanguage(j.TotalFailed, language)}, {i18n.Text(language, "fail2ban.current_banned"), formatIntegerForLanguage(j.CurrentlyBanned, language)}, {i18n.Text(language, "fail2ban.total_banned"), formatIntegerForLanguage(j.TotalBanned, language)}})
 	var actions strings.Builder
 	actions.WriteString(`<h3>` + html.EscapeString(i18n.Text(language, "fail2ban.banned_addresses")) + `</h3>`)
+	if j.BanTimes != "" {
+		actions.WriteString("<pre>" + html.EscapeString(j.BanTimes) + "</pre>")
+	}
 	if len(j.BannedIPs) == 0 {
 		actions.WriteString(`<p class="muted">` + html.EscapeString(i18n.Text(language, "fail2ban.no_banned_ip")) + `</p>`)
 	}
@@ -2454,12 +2485,12 @@ func (a *application) firewall(response http.ResponseWriter, request *http.Reque
 	}
 	notice := ""
 	if message := request.URL.Query().Get("error"); message != "" {
-		notice = `<p class="notice notice--danger">` + html.EscapeString(message) + `</p>`
+		notice = `<p class="notice notice--danger">` + html.EscapeString(message) + " " + guideLink(language, "firewall#suppression", "troubleshoot") + `</p>`
 	} else if request.URL.Query().Get("result") != "" {
 		notice = `<p class="notice notice--success">` + html.EscapeString(i18n.Text(language, "firewall.action_scheduled")) + `</p>`
 	}
 	page := strings.NewReplacer("{{CSRF}}", token, "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice, "{{INFO}}", renderPairs([][2]string{{i18n.Text(language, "firewall.product"), s.Info.Product + " " + version}, {i18n.Text(language, "firewall.active"), yesNoForLanguage(s.Info.Active, language)}, {"IPv6", optionalBoolForLanguage(s.Info.IPv6, language)}, {i18n.Text(language, "firewall.default_incoming"), s.Info.DefaultIncoming}, {i18n.Text(language, "firewall.default_outgoing"), s.Info.DefaultOutgoing}}), "{{RELOAD}}", reload, "{{ADD}}", add, "{{ACTION_HEADER}}", header, "{{RULES}}", renderFirewallRules(s.Rules, token, level == "modify", language)).Replace(i18n.Localize(a.firewallPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "firewall")
 }
 func (a *application) firewallAction(response http.ResponseWriter, request *http.Request) {
 	session, user, found := a.authenticatedUser(response, request)
@@ -2706,13 +2737,13 @@ func (a *application) cron(response http.ResponseWriter, request *http.Request) 
 		"{{ACTION_HEADER}}", header,
 		"{{JOBS}}", renderCronJobs(snapshot.Jobs, token, level, language),
 	).Replace(i18n.Localize(a.cronPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "cron")
 }
 
 func renderBackupLibrary(token, userOptions, language string) string {
 	months := []string{"Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"}
 	weekdays := []string{"Dim", "Lun", "Mar", "Mer", "Jeu", "Ven", "Sam"}
-	content := `<section class="content-card backup-library"><h2>Bibliothèque de tâches Cron</h2><p class="muted">Choisissez un modèle ou créez une tâche personnalisée.</p><div class="cron-library-actions"><label class="library-selector">Type de tâche<select data-backup-template-select><option value="">Sélectionner un modèle</option><optgroup label="Sauvegardes"><option value="mysql">MySQL / MariaDB</option><option value="apache">Configuration Apache</option><option value="sites">Sites de /var/www</option></optgroup></select></label><button class="secondary-button" type="button" data-cron-create-open>Créer une tâche utilisateur</button></div>` +
+	content := `<section class="content-card backup-library"><h2>Bibliothèque de tâches Cron</h2>` + guideLink(language, "backups", "backups") + `<p class="muted">Choisissez un modèle ou créez une tâche personnalisée.</p><div class="cron-library-actions"><label class="library-selector">Type de tâche<select data-backup-template-select><option value="">Sélectionner un modèle</option><optgroup label="Sauvegardes"><option value="mysql">MySQL / MariaDB</option><option value="apache">Configuration Apache</option><option value="sites">Sites de /var/www</option></optgroup></select></label><button class="secondary-button" type="button" data-cron-create-open>Créer une tâche utilisateur</button></div>` +
 		`<dialog class="action-dialog action-dialog--wide" data-cron-create-dialog><form method="post" action="/cron/create" data-cron-create-form><input type="hidden" name="_token" value="` + token + `"><input type="hidden" name="task_id" data-cron-task-id><h2 data-cron-form-title>Créer une tâche utilisateur</h2><label>Utilisateur<select name="user" required data-cron-user>` + userOptions + `</select></label><fieldset class="cron-schedule-builder"><legend>Périodicité</legend><div class="cron-choice-groups" data-cron-visual>` + cronChoiceGroup("Minutes", "minute", 0, 59, nil, []int{0}) + cronChoiceGroup("Heures", "hour", 0, 23, nil, []int{2}) + cronChoiceGroup("Jours du mois", "monthday", 1, 31, nil, nil) + cronChoiceGroup("Mois", "month", 1, 12, months, nil) + cronChoiceGroup("Jours de la semaine", "weekday", 0, 6, weekdays, nil) + `</div><p class="muted" data-cron-visual-help hidden>Cette expression ne peut pas être représentée par les cases. Elle reste inchangée ; modifiez-la ci-dessous pour retrouver la sélection interactive.</p><label>Expression Cron<input name="schedule" value="0 2 * * *" maxlength="128" required autocomplete="off" spellcheck="false" data-cron-schedule></label><p class="muted" data-cron-day-warning hidden>Lorsque les jours du mois et de la semaine sont tous deux limités, Cron exécute généralement la tâche si l’un des deux critères correspond.</p></fieldset><label>Commande<input name="command" required autocomplete="off" data-cron-command></label><div class="form-actions"><button class="primary-button" data-cron-submit>Créer la tâche</button><button class="secondary-button" type="button" data-cron-create-close>Annuler</button></div></form></dialog>` +
 		`<dialog class="action-dialog action-dialog--wide" data-backup-dialog><form method="post" action="/cron/backup/create" class="selector-form"><input type="hidden" name="_token" value="` + token + `"><input type="hidden" name="kind" data-backup-kind><h2 data-backup-title>Nouvelle sauvegarde</h2><label>Nom<input name="name" maxlength="64" required></label><label>Source<input name="source" data-backup-source required></label><label>Fréquence<select name="schedule" required><option value="0 2 * * *">Chaque nuit à 2 h</option><option value="0 3 * * 0">Chaque dimanche à 3 h</option><option value="0 4 1 * *">Chaque mois à 4 h</option></select></label><label>Stockage temporaire local<input name="destination" value="/var/backups/aegisadmin" required></label><fieldset><legend>Destination rsync/SSH</legend><label>Serveur<input name="remote_host" required></label><label>Utilisateur SSH<input name="remote_user" required></label><label>Port SSH<input name="remote_port" type="number" min="1" max="65535" value="22" required></label><label>Répertoire distant<input name="remote_path" value="/var/backups/aegisadmin" required></label><label>Clé SSH privée<input name="ssh_key" value="/etc/aegisadmin-system/backup-ssh/id_ed25519" required></label></fieldset><label>Conservation locale (jours)<input name="retention_days" type="number" min="0" max="3650" value="2" required></label><label class="checkbox-line"><input type="checkbox" name="remove_local" value="true"> Supprimer la copie locale après un transfert réussi</label><div class="form-actions"><button class="primary-button">Créer la tâche</button><button class="secondary-button" type="button" data-backup-close>Annuler</button></div></form></dialog></section>`
 	if language != "en" {
@@ -3043,6 +3074,8 @@ func renderNavigation(categories []authstore.NavigationCategory) string {
 				location = "/tor"
 			case "apache":
 				location = "/apache"
+			case "honeypots":
+				location = "/honeypots"
 			case "fail2ban":
 				location = "/fail2ban"
 			case "firewall":
@@ -3274,7 +3307,7 @@ func (a *application) renderPassword(response http.ResponseWriter, csrf, message
 		"{{TWO_FACTOR}}", twoFactor,
 		"{{LANGUAGE}}", languagePreference,
 	).Replace(i18n.Localize(template, language))
-	writeHTML(response, page, status)
+	writeModuleHTML(response, page, status, language, "account")
 }
 
 func (a *application) twoFactor(response http.ResponseWriter, request *http.Request) {

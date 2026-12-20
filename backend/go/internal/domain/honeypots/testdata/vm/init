@@ -1,0 +1,31 @@
+#!/bin/sh
+[ "$$" = 1 ] || exit 1
+export PATH=/usr/sbin:/usr/bin
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev
+exec >/dev/console 2>&1
+grep -qw "aegis.vm=honeypots" /proc/cmdline || exit 1
+trap 'tail -20 /var/log/fail2ban.log || true; busybox poweroff -f' EXIT
+set -ex
+uname -a
+/bin/ip link set lo up
+/bin/ip netns add client
+/bin/ip link add srv type veth peer name peer netns client
+/bin/ip link set srv up
+/bin/ip addr add 192.0.2.1/24 dev srv
+/bin/ip -6 addr add 2001:db8::1/64 dev srv nodad
+/bin/ip netns exec client /bin/ip link set peer up
+/bin/ip netns exec client /bin/ip addr add 192.0.2.2/24 dev peer
+/bin/ip netns exec client /bin/ip -6 addr add 2001:db8::2/64 dev peer nodad
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw --force enable
+ufw status
+/usr/bin/python3 -m http.server 80 -b :: >/tmp/http 2>&1 &
+/usr/bin/python3 -m http.server 443 -b :: >/tmp/http443 2>&1 &
+fail2ban-client -x start
+sleep 1
+fail2ban-client status
+python3 -u /check.py

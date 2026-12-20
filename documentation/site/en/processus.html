@@ -1,0 +1,9 @@
+<h1>Processes</h1>
+<p class="lead">Match CPU and memory usage to running programs and their owners. This is a read-only view.</p>
+<h2 id="liste">Read the list</h2>
+<p>Compare detected and displayed counts with the display limit. A process outside the displayed subset may still be running. Click a heading such as CPU or RSS to sort, then click again to reverse the order.</p>
+<div class="table" tabindex="0"><table><tr><th>Column</th><th>Meaning</th></tr><tr><td>PID</td><td>Identifier of a running instance. A restart can change it.</td></tr><tr><td>User</td><td>System account running the program.</td></tr><tr><td>RSS</td><td>Resident physical memory. Processes may share pages.</td></tr><tr><td>Elapsed</td><td>Time since the process started.</td></tr></table></div>
+<h2 id="etats">Understand states</h2>
+<p>Sleeping is common for servers waiting for requests. Persistent disk waits warrant an I/O check. A zombie has exited and is waiting for its parent to collect the result.</p>
+<h2 id="suivi">Investigate sustained load</h2>
+<p>Record the PID, name and owner. Refresh several times and compare the same process. Check Cron for periodic spikes and Services for the corresponding unit. Review logs before restarting anything.</p>

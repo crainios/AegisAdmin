@@ -1,0 +1,12 @@
+<h1>Scheduled tasks</h1>
+<p class="lead">Review Cron entries. Actions allows execution. Modification is required to edit schedules.</p>
+<h2 id="inventaire">Find a task</h2>
+<p>Check Cron status, startup settings and Anacron availability. Match the user, command, frequency and source. Entries from system files may be read-only.</p>
+<h2 id="creation">Create a user task</h2>
+<ol><li>Open the Cron task library and choose Create user task or a <a href="sauvegardes.html">backup template</a>.</li><li>Select the least privileged account that can access the required files.</li><li>Choose the schedule using the controls or enter a Cron expression. Check server time.</li><li>Use absolute paths and keep secrets out of the command. Save and find the new entry.</li></ol>
+<div class="table" tabindex="0"><table><tr><th>Expression</th><th>Server time</th></tr><tr><td>0 2 * * *</td><td>Daily at 02:00</td></tr><tr><td>30 8 * * 1-5</td><td>Weekdays at 08:30</td></tr><tr><td>0 4 1 * *</td><td>First day of the month at 04:00</td></tr></table></div>
+<p>If both day fields are restricted, either one generally triggers execution. Review complex expressions directly when the checkboxes cannot represent them.</p>
+<h2 id="execution">Run and inspect</h2>
+<p>Run starts a real execution. Check the exit code, standard output, errors and expected result. A successful command usually exits with zero. Manual execution does not replace the next scheduled run.</p>
+<h2 id="modifier">Suspend, edit or remove</h2>
+<p>Suspend prevents future launches without stopping an already running job. Resume after checking the cause. Edit and save to change the schedule. Keep the definition before deleting a task.</p>

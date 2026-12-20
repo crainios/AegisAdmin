@@ -45,7 +45,7 @@ func (a *application) configuration(w http.ResponseWriter, r *http.Request) {
 	sourceOptions, targetOptions, comparisonDisabled := renderSnapshotCompareOptions(snapshots, language)
 	template := localizeConfigurationTemplate(a.configurationPage, language)
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{NOTICE}}", localizedConfigurationFragment(notice, language), "{{SUMMARY}}", renderMetricPairs([][2]string{{configText(language, "Sections disponibles", "Available sections"), formatIntegerForLanguage(int64(available), language)}, {configText(language, "Sections totales", "Total sections"), formatIntegerForLanguage(int64(total), language)}, {"Snapshots", formatIntegerForLanguage(int64(intValue(snapshots["count"])), language)}}), "{{INVENTORY}}", renderInventory(inventory, language), "{{SNAPSHOTS}}", renderSnapshots(snapshots, session.CSRFToken, language), "{{SNAPSHOT_SOURCE_OPTIONS}}", sourceOptions, "{{SNAPSHOT_TARGET_OPTIONS}}", targetOptions, "{{COMPARE_DISABLED}}", comparisonDisabled).Replace(template)
-	writeHTML(w, page, http.StatusOK)
+	writeModuleHTML(w, page, http.StatusOK, language, "configuration")
 }
 
 func renderSnapshotCompareOptions(data map[string]any, language string) (string, string, string) {
@@ -250,7 +250,7 @@ func (a *application) compareConfigurationSnapshots(w http.ResponseWriter, r *ht
 		"{{SECTIONS}}", renderComparisonSections(comparison["sections"], language),
 		"{{RAW}}", html.EscapeString(string(raw)),
 	).Replace(localizeConfigurationTemplate(a.configurationComparePage, language))
-	writeHTML(w, page, http.StatusOK)
+	writeModuleHTML(w, page, http.StatusOK, language, "configuration#comparaison")
 }
 func (a *application) renameConfigurationSnapshot(w http.ResponseWriter, r *http.Request) {
 	a.configurationPost(w, r, "snapshot-name", func() []string { return []string{r.PathValue("id"), strings.TrimSpace(r.PostForm.Get("name"))} })
@@ -282,7 +282,7 @@ func (a *application) configurationSnapshot(w http.ResponseWriter, r *http.Reque
 		"{{SECTIONS}}", renderSnapshotSections(inventory["sections"], language),
 		"{{RAW}}", html.EscapeString(string(raw)),
 	).Replace(localizeConfigurationTemplate(a.configurationSnapshotPage, language))
-	writeHTML(w, page, http.StatusOK)
+	writeModuleHTML(w, page, http.StatusOK, language, "configuration#capture")
 }
 
 func renderSnapshotSections(value any, language string) string {

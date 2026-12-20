@@ -35,7 +35,7 @@ func (a *application) modules(w http.ResponseWriter, r *http.Request) {
 	language := a.languageForUser(ctx, current.ID)
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{NOTICE}}", notice, "{{CATEGORIES}}", renderAdminNavigation(items, session.CSRFToken, language)).Replace(a.modulesPage)
 	page = localizeModulesHTML(page, language)
-	writeHTML(w, page, http.StatusOK)
+	writeModuleHTML(w, page, http.StatusOK, language, "modules")
 }
 func renderAdminNavigation(items []authstore.AdminCategory, token, language string) string {
 	t := func(fr, en string) string {
@@ -53,6 +53,9 @@ func renderAdminNavigation(items []authstore.AdminCategory, token, language stri
 		} else {
 			b.WriteString(`<div class="table-scroll"><table class="data-table modules-table"><thead><tr><th>` + t("Ordre", "Order") + `</th><th>Module</th><th>Route</th><th>` + t("Accès", "Access") + `</th><th>` + t("État", "Status") + `</th></tr></thead><tbody data-navigation-module-list>`)
 			for _, m := range c.Modules {
+				if m.Key == "honeypots" {
+					m.Name = t("Pots de miel", "Honeypots")
+				}
 				mid := strconv.FormatInt(m.ID, 10)
 				state := t("Désactivé", "Disabled")
 				if m.Enabled {

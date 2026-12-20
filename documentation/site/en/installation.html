@@ -1,0 +1,52 @@
+<h1>Installation</h1>
+<p class="lead">Install AegisAdmin from its signed APT repository, create your administrator account and verify the first HTTPS connection.</p>
+<h2 id="prerequis">Prepare your test server</h2>
+<aside class="note warn"><strong>Important</strong>Use a dedicated VM or test machine with a restorable backup, a separate SSH connection and a sudo account. Keep SSH available throughout the installation.</aside>
+<p>Check the architecture and init system on Debian or Ubuntu. The expected values are amd64 and systemd. Apache is optional for the administration interface and is not installed automatically.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>dpkg --print-architecture
+ps -p 1 -o comm=</code></pre></div>
+<p>If the values match, install the tools needed to download and verify the key.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo apt update &amp;&amp; sudo apt install ca-certificates gnupg wget openssl</code></pre></div>
+<h2 id="cle">Verify the archive key</h2>
+<p>Use the same Bash session for the following commands. Download the public key to a private temporary directory.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>dossier=$(mktemp -d) &amp;&amp;
+wget --https-only -O &quot;$dossier/archive.gpg&quot; https://packages.aegisadmin.fr/aegisadmin-archive-keyring.gpg &amp;&amp;
+gpg --show-keys --with-fingerprint &quot;$dossier/archive.gpg&quot;</code></pre></div>
+<p>Check the identity AegisAdmin Archive &lt;packages@aegisadmin.fr&gt; and compare the primary fingerprint with the value below. Confirm it through a channel independent of the package server.</p>
+<div class="box"><div class="title">Primary fingerprint<button type="button">Copy</button></div><pre><code>D01E 7409 36E2 CB6E 7BA8  76F9 C103 5511 5D7F 97DB</code></pre></div>
+<aside class="note warn"><strong>Important</strong>Stop if the fingerprint differs. Never bypass APT signature checks.</aside>
+<h2 id="depot">Add the repository</h2>
+<p>Once you have verified the key, install it in the dedicated keyring. Check any existing source before replacing it. Signed-By scopes the key to this repository.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo install -o root -g root -m 0644 &quot;$dossier/archive.gpg&quot; /usr/share/keyrings/aegisadmin-archive-keyring.gpg</code></pre></div>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo tee /etc/apt/sources.list.d/aegisadmin.sources &gt;/dev/null &lt;&lt;&#x27;EOF&#x27;
+Types: deb
+URIs: https://packages.aegisadmin.fr
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/aegisadmin-archive-keyring.gpg
+EOF</code></pre></div>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo apt update &amp;&amp; apt-cache policy aegisadmin</code></pre></div>
+<p>Confirm that the candidate comes from https://packages.aegisadmin.fr stable/main amd64. This guide covers 1:0.2.105. A newer release may be available. Stop on any signature, checksum or expiry error.</p>
+<h2 id="paquet">Install the package</h2>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo apt install aegisadmin</code></pre></div>
+<p>The installer prepares the SQLite database, local certificate and system and web services. Resolve any error before moving on.</p>
+<h2 id="compte">Create the administrator account</h2>
+<p>On a fresh installation only, run the initialization wizard.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo aegisadmin initialize</code></pre></div>
+<p>Select the language, enter your name and email address and choose a password of 12 to 72 characters. Your AegisAdmin login is root. If root already exists, skip initialization.</p>
+<p>If MySQL or MariaDB is running, follow the monitoring account prompts. To repeat just that step, run <code>sudo aegisadmin mysql-setup</code>.</p>
+<h2 id="connexion">Sign in for the first time</h2>
+<p>Both services should be active and port 8443 should be listening. Read the local certificate fingerprint from your trusted SSH session.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>systemctl is-active aegisadmin-system.service aegisadmin-web.service
+sudo ss -ltnp | grep &#x27;:8443&#x27;
+sudo openssl x509 -in /etc/aegisadmin-system/tls/admin-local.crt -noout -sha256 -fingerprint</code></pre></div>
+<p>Open <code>https://SERVER_ADDRESS:8443/</code> with your server address. Compare the browser certificate’s SHA-256 fingerprint with the one from SSH before accepting the local certificate. Sign in as root with the password you just set.</p>
+<aside class="note warn"><strong>Important</strong>Restrict port 8443 to your administration network. The package does not change firewall rules. With Apache, port 9080 is a private loopback endpoint. Never expose it to the Internet.</aside>
+<h2 id="maj">Upgrade AegisAdmin</h2>
+<p>Verify your backup and the candidate origin. Allow for a service restart during the upgrade.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo apt update &amp;&amp; apt-cache policy aegisadmin</code></pre></div>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo apt install --only-upgrade aegisadmin &amp;&amp; sudo aegisadmin version</code></pre></div>
+<h2 id="depannage">Troubleshoot installation</h2>
+<p>Check the listener, network rules and both service logs. With Apache, also run <code>sudo apache2ctl configtest</code>. Redact personal data and secrets before sharing logs.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo journalctl -u aegisadmin-system -u aegisadmin-web -n 50 --no-pager</code></pre></div>

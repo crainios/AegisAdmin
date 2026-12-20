@@ -58,6 +58,7 @@ required_files=(
     usr/share/aegisadmin/VERSION
     usr/share/aegisadmin/migrations/012_create_user_preferences.sql
     usr/share/aegisadmin/migrations/013_add_user_language.sql
+    usr/share/aegisadmin/migrations/014_add_honeypots.sql
     usr/share/aegisadmin/defaults/admin-web
     usr/share/aegisadmin/defaults/aegisadmin-admin.conf
     usr/share/doc/aegisadmin/operations.md

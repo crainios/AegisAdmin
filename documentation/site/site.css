@@ -1,0 +1,22 @@
+.tools a.language{display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:36px;border:1px solid #495d7d;border-radius:8px;font-weight:650;font-size:14px}
+.tools a.language:hover{background:#193850;color:white;text-decoration:none}
+@media(max-width:1110px){.tools a.external{display:none}}
+@media(max-width:580px){.tools{gap:1px}.brand{gap:3px}.tools button{padding:5px!important}.bar{padding:0 10px}.brand svg{width:26px}}
+@media(max-width:375px){.brand svg{display:none}.bar{gap:0}.tools a.language{min-width:31px}}
+.choice{max-width:680px;margin:12vh auto;padding:24px}
+.choice section{margin-bottom:20px;max-width:100%}
+.choice h1{font-size:clamp(28px,6vw,42px)}
+.choice .hero p{max-width:none}
+.choice nav{display:flex;flex-wrap:wrap;gap:12px}
+
+.screenshot { margin: 1.5rem 0 2rem; }
+.screenshot a { display: block; position: relative; cursor: zoom-in; }
+.screenshot img { display: block; width: 100%; height: auto; max-height: 36rem; object-fit: contain; background: #0b1424; border: 1px solid #334661; border-radius: 12px; box-sizing: border-box; }
+.screenshot a:hover img, .screenshot a:focus-visible img { border-color: currentColor; }
+.screenshot span { display: block; margin-top: .5rem; font-weight: 600; }
+.screenshot figcaption { margin-top: .25rem; font-size: .9rem; line-height: 1.5; }
+@media print {
+    .screenshot { break-inside: avoid; }
+    .screenshot img { max-height: 10cm; }
+    .screenshot span { display: none; }
+}

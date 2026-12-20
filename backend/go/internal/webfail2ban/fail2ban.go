@@ -30,6 +30,7 @@ type Status struct {
 	Jails   []string `json:"jails"`
 }
 type Jail struct {
+	BanTimes        string   `json:"ban_times"`
 	CurrentlyFailed int64    `json:"currently_failed"`
 	TotalFailed     int64    `json:"total_failed"`
 	CurrentlyBanned int64    `json:"currently_banned"`

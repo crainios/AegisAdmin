@@ -41,7 +41,11 @@ func (c *Client) Execute(request protocol.Request) (protocol.Reply, error) {
 	}
 	defer connection.Close()
 
-	_ = connection.SetDeadline(time.Now().Add(c.timeout))
+	timeout := c.timeout
+	if request.Domain == "honeypots" && request.Command == "apply" {
+		timeout = 29 * time.Second
+	}
+	_ = connection.SetDeadline(time.Now().Add(timeout))
 
 	if err := json.NewEncoder(connection).Encode(request); err != nil {
 		return protocol.Reply{}, fmt.Errorf("send backend request: %w", err)

@@ -123,6 +123,7 @@ func main() {
 		Tor:             webtor.New(backendClient),
 		Apache:          webapache.New(backendClient),
 		Fail2ban:        webfail2ban.New(backendClient),
+		Honeypots:       backendClient,
 		Firewall:        webfirewall.New(backendClient),
 		Cron:            webcron.New(backendClient),
 		Certbot:         webcertbot.New(backendClient),

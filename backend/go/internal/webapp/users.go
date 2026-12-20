@@ -39,8 +39,9 @@ func (a *application) users(response http.ResponseWriter, request *http.Request)
 		notice = `<p class="notice notice--success">L’opération a été enregistrée.</p>`
 	}
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{NOTICE}}", notice, "{{STATISTICS}}", renderUserStatistics(items), "{{USERS}}", renderUserRows(items, user.ID)).Replace(a.usersPage)
-	page = localizeUsersHTML(page, a.languageForUser(ctx, user.ID))
-	writeHTML(response, page, http.StatusOK)
+	language := a.languageForUser(ctx, user.ID)
+	page = localizeUsersHTML(page, language)
+	writeModuleHTML(response, page, http.StatusOK, language, "users")
 }
 
 func (a *application) userAccessLog(response http.ResponseWriter, request *http.Request) {
@@ -124,7 +125,7 @@ func (a *application) userAccessLog(response http.ResponseWriter, request *http.
 	}
 	pageHTML := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{USERS}}", userOptions, "{{IP}}", html.EscapeString(filter.IPAddress), "{{EVENTS}}", events, "{{TOTAL}}", strconv.Itoa(result.Total), "{{ENTRIES}}", entries.String(), "{{PAGINATION}}", pagination).Replace(a.userAccessLogPage)
 	pageHTML = localizeUsersHTML(pageHTML, language)
-	writeHTML(response, pageHTML, http.StatusOK)
+	writeModuleHTML(response, pageHTML, http.StatusOK, language, "users#acces")
 }
 
 func (a *application) newUser(response http.ResponseWriter, request *http.Request) {
@@ -140,8 +141,9 @@ func (a *application) newUser(response http.ResponseWriter, request *http.Reques
 		return
 	}
 	page := a.renderUserCreatePage(session.CSRFToken, modules, nil, authstore.AdminUser{}, "")
-	page = localizeUsersHTML(page, a.languageForUser(ctx, current.ID))
-	writeHTML(response, page, http.StatusOK)
+	language := a.languageForUser(ctx, current.ID)
+	page = localizeUsersHTML(page, language)
+	writeModuleHTML(response, page, http.StatusOK, language, "users#creation")
 }
 
 func (a *application) renderUserCreatePage(token string, modules []authstore.AssignableModule, permissions map[int64]string, user authstore.AdminUser, message string) string {
@@ -196,8 +198,9 @@ func (a *application) editUser(response http.ResponseWriter, request *http.Reque
 	}
 	content := a.renderAdminUsers(ctx, []authstore.AdminUser{*selectedUser}, modules, session.CSRFToken, current.ID)
 	page := strings.NewReplacer("{{CSRF}}", html.EscapeString(session.CSRFToken), "{{USER}}", content).Replace(a.userEditPage)
-	page = localizeUsersHTML(page, a.languageForUser(ctx, current.ID))
-	writeHTML(response, page, http.StatusOK)
+	language := a.languageForUser(ctx, current.ID)
+	page = localizeUsersHTML(page, language)
+	writeModuleHTML(response, page, http.StatusOK, language, "users#droits")
 }
 
 func renderUserStatistics(items []authstore.AdminUser) string {
@@ -315,7 +318,7 @@ func checked(v bool) string {
 
 func localizeUsersHTML(value, language string) string {
 	if language != "en" {
-		return value
+		return strings.ReplaceAll(value, "<legend>Honeypots</legend>", "<legend>Pots de miel</legend>")
 	}
 	return strings.NewReplacer(
 		`lang="fr"`, `lang="en"`,
@@ -358,17 +361,18 @@ func (a *application) createUser(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Les utilisateurs n’ont pas pu être vérifiés.", http.StatusServiceUnavailable)
 		return
 	}
+	language := a.languageForUser(ctx, current.ID)
 	if message := userIdentityConflict(items, u); message != "" {
-		writeHTML(w, localizeUsersHTML(a.renderUserCreatePage(session.CSRFToken, modules, permissions, u, message), a.languageForUser(ctx, current.ID)), http.StatusConflict)
+		writeModuleHTML(w, localizeUsersHTML(a.renderUserCreatePage(session.CSRFToken, modules, permissions, u, message), language), http.StatusConflict, language, "users#creation")
 		return
 	}
 	hash, err := webauth.HashPassword(r.PostForm.Get("password"))
 	if err != nil {
-		writeHTML(w, localizeUsersHTML(a.renderUserCreatePage(session.CSRFToken, modules, permissions, u, "Le mot de passe doit contenir entre 12 et 128 caractères."), a.languageForUser(ctx, current.ID)), http.StatusBadRequest)
+		writeModuleHTML(w, localizeUsersHTML(a.renderUserCreatePage(session.CSRFToken, modules, permissions, u, "Le mot de passe doit contenir entre 12 et 128 caractères."), language), http.StatusBadRequest, language, "users#creation")
 		return
 	}
 	if _, err = a.dependencies.UserAdmin.CreateAdminUser(ctx, u, hash, permissions); err != nil {
-		writeHTML(w, localizeUsersHTML(a.renderUserCreatePage(session.CSRFToken, modules, permissions, u, "Le compte n’a pas pu être créé. Vérifiez que l’identifiant et l’adresse e-mail ne sont pas déjà utilisés."), a.languageForUser(ctx, current.ID)), http.StatusConflict)
+		writeModuleHTML(w, localizeUsersHTML(a.renderUserCreatePage(session.CSRFToken, modules, permissions, u, "Le compte n’a pas pu être créé. Vérifiez que l’identifiant et l’adresse e-mail ne sont pas déjà utilisés."), language), http.StatusConflict, language, "users#creation")
 		return
 	}
 	http.Redirect(w, r, "/users?result=created", http.StatusSeeOther)

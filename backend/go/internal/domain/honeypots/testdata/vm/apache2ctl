@@ -1,0 +1,3 @@
+#!/bin/sh
+if [ "$1" = configtest ];then set -- -t;fi
+exec /usr/sbin/apache2 -f /etc/apache2/apache2.conf "$@"

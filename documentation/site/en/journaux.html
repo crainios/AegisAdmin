@@ -1,0 +1,10 @@
+<h1>Logs</h1>
+<p class="lead">Find a recent event and compare it with the time and context of a change.</p>
+<h2 id="filtres">Search a log</h2>
+<p>Choose a source and start with all event types. Select 1 to 5,000 lines, default 100. Enter a domain, IP or error code, then search. Compare displayed and read counts before filtering by severity. Reset clears filters and preserves log entries. Text matching ignores case.</p>
+<h2 id="apache">Example · Apache error</h2>
+<p>For Primary script unknown, record the time, host and client. Compare the actual request path, method and HTTP status in the matching access log. Account for time zones. The Referer may differ from the requested path. Review <a href="pots-de-miel.html#analyse">recurring 404s</a> separately from actual bans.</p>
+<h2 id="sources">Missing events</h2>
+<p>Clear filters and increase the line count. Older events may have rotated out. Root can change the default log in Settings. For application authentication, see the user access log. For daemon errors, an administrator can also inspect the server journal.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo journalctl -u aegisadmin-system.service --since today --no-pager</code></pre></div>
+<p>Redact addresses, secrets, cookies and confidential parameters before sharing excerpts.</p>

@@ -17,6 +17,7 @@ import (
 	crondomain "aegisadmin/backend/internal/domain/cron"
 	fail2bandomain "aegisadmin/backend/internal/domain/fail2ban"
 	firewalldomain "aegisadmin/backend/internal/domain/firewall"
+	"aegisadmin/backend/internal/domain/honeypots"
 	logsdomain "aegisadmin/backend/internal/domain/logs"
 	mysqldomain "aegisadmin/backend/internal/domain/mysql"
 	networkdomain "aegisadmin/backend/internal/domain/network"
@@ -72,6 +73,7 @@ func main() {
 	backendRouter.Register("configuration", configurationHandler)
 	backendRouter.Register("cron", cronHandler)
 	backendRouter.Register("fail2ban", fail2banHandler)
+	backendRouter.Register("honeypots", honeypots.New())
 	backendRouter.Register("firewall", firewallHandler)
 	backendRouter.Register(
 		"apache",

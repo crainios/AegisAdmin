@@ -1133,3 +1133,131 @@ body.auth-body { display: block; min-height: 100vh; }
 @media (max-width: 900px) { .log-filters { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .snapshot-comparison { grid-template-columns: 1fr; } }
 @media (max-width: 900px) { .configuration-tools { grid-template-columns: 1fr; } }
+
+#hp-page :is(fieldset, article, details) { min-width: 0; overflow-wrap: anywhere; }
+#hp-page fieldset { display: grid; gap: 1rem; border: 0; padding: 0; margin: 0; }
+#hp-page summary { cursor: pointer; padding: .65rem 0; }
+#hp-page pre { overflow: auto; max-height: 24rem; }
+#hp-page svg { color: var(--color-primary); }
+#hp-editor .selector-form { display: flex; flex-wrap: wrap; align-items: center; padding: .7rem 0; }
+#hp-editor label { color: inherit; }
+#hp-editor :is(input:not([type=checkbox]), textarea, select) {
+    display: block; max-width: 100%; padding: .55rem; margin-top: .25rem;
+    color: var(--color-text); background: var(--color-surface);
+    border: 1px solid var(--color-border); border-radius: .4rem;
+}
+#hp-page .hp-preview-actions { flex-wrap: wrap; margin-top: .25rem; }
+#hp-page .hp-preview-actions > * {
+    display: inline-flex; align-items: center; justify-content: center;
+    margin: 0; min-height: 2.75rem; text-align: center;
+}
+#hp-editor .hp-allowlists { margin: 1.25rem 0; }
+#hp-editor .hp-allowlists :is(h3, h4, p) { margin: 0 0 .5rem; }
+#hp-editor .hp-allow-sources {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+    gap: .85rem; margin: 1rem 0;
+}
+#hp-editor .hp-allow-sources section {
+    min-width: 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: .5rem;
+}
+#hp-editor .hp-allow-sources h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; }
+#hp-editor .hp-allow-sources ul {
+    display: flex; flex-wrap: wrap; gap: .4rem; padding: 0; margin: .75rem 0 0; list-style: none;
+    max-height: 14rem; overflow: auto;
+}
+#hp-editor .hp-allow-sources li {
+    min-width: 0; padding: .2rem .45rem; border-radius: .3rem; background: var(--color-surface);
+    border: 1px solid var(--color-border);
+}
+#hp-editor .hp-allow { display: block; margin-bottom: .35rem; }
+#hp-editor #hp-allow {
+    width: 100%; min-height: 7rem; margin-top: .5rem; padding: .75rem;
+    resize: vertical; font: 1rem/1.5 ui-monospace, monospace;
+}
+#hp-editor #hp-allow:focus { border-color: var(--color-primary); }
+
+#hp-rows { container-type: inline-size; margin: .85rem 0; }
+#hp-editor :is(.hp-trap-fields, .hp-trap-head) {
+    display: grid; align-items: center; gap: .55rem; padding: .4rem 0;
+    grid-template-columns: 3rem minmax(0, 1.4fr) minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)) 8rem 10rem 5.75rem;
+    font-size: .875rem;
+}
+#hp-editor .hp-trap-head { font-weight: 700; }
+#hp-editor .hp-trap-head :is(:first-child, :last-child) { text-align: center; }
+#hp-editor .hp-trap-fields { border-top: 1px solid var(--color-border); }
+#hp-editor .hp-trap-fields label { min-width: 0; }
+#hp-editor .hp-trap-fields :is(input:not([type=checkbox]), select, button) {
+    width: 100%; min-width: 0; height: 2.15rem; margin: 0;
+    padding: .35rem .45rem; font: inherit; font-weight: 400;
+}
+#hp-editor .hp-trap-fields input[name$="path"] { font-family: ui-monospace, monospace; }
+#hp-editor .hp-toggle { display: flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.15rem; }
+#hp-editor .hp-toggle input { margin: 0; }
+#hp-editor .hp-trap-stats { font-size: .8rem; font-variant-numeric: tabular-nums; }
+#hp-editor [data-hp-custom] { grid-column: 1 / -1; }
+@container (min-width: 68rem) {
+    #hp-editor .hp-trap-fields :is(label, .hp-trap-stats) > span {
+        position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+    }
+}
+@container (width < 68rem) {
+    #hp-editor .hp-trap-head { display: none; }
+    #hp-editor .hp-trap-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; padding: .8rem 0; }
+    #hp-editor .hp-toggle { justify-content: start; }
+    #hp-editor .hp-trap-fields label > span { display: block; margin-bottom: .2rem; }
+    #hp-editor .hp-trap-stats { align-self: center; }
+}
+@container (19rem <= width < 46rem) {
+    #hp-editor .hp-trap-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #hp-editor .hp-trap-fields .hp-toggle:first-of-type { grid-area: 1 / 1; }
+    #hp-editor .hp-trap-fields [data-hp-remove] { grid-area: 1 / 2; }
+}
+@container (width < 19rem) {
+    #hp-editor .hp-trap-fields { grid-template-columns: minmax(0, 1fr); }
+}
+
+#hp-delete code { overflow-wrap: anywhere; }
+#hp-delete :is(h2, p, button) { margin: 0; }
+
+#hp-analysis .hp-suggestion {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(15rem, 1fr) auto;
+    align-items: center;
+    gap: .75rem;
+    padding: .8rem 0;
+    border-top: 1px solid currentColor;
+    border-color: color-mix(in srgb, currentColor 18%, transparent);
+    overflow-wrap: anywhere;
+}
+#hp-analysis .secondary-button { width: auto; justify-self: start; }
+@media (max-width: 850px) {
+    #hp-analysis .hp-suggestion { grid-template-columns: minmax(0, 1fr); }
+}
+
+#hp-page .hp-jail-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-top: .5rem;
+}
+#hp-page .hp-jail-links .secondary-link {
+    flex: 1 0 max-content;
+    min-width: 0;
+    max-width: 100%;
+    text-align: center;
+}
+
+#hp-diagnostic .hp-checks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem;
+    margin: 1rem 0;
+}
+#hp-diagnostic dt { font-weight: 600; }
+#hp-diagnostic dd { margin: .25rem 0 0; }
+
+.dashboard-header > .header-actions { flex-wrap: wrap; }
+.guide-link { display: inline-flex; gap: .35rem; align-items: center; }
+.guide-link.secondary-link { justify-content: center; white-space: nowrap; }
+.guide-new-tab { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.guide-link:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

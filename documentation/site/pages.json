@@ -1,0 +1,352 @@
+[
+  {
+    "key": "index",
+    "icon": "index",
+    "fr": [
+      "Prise en main",
+      "Accueil",
+      ""
+    ],
+    "en": [
+      "Getting started",
+      "Home",
+      ""
+    ]
+  },
+  {
+    "key": "installation",
+    "icon": "installation",
+    "fr": [
+      "Prise en main",
+      "Installation",
+      "installation"
+    ],
+    "en": [
+      "Getting started",
+      "Installation",
+      "installation"
+    ]
+  },
+  {
+    "key": "compte",
+    "icon": "compte",
+    "fr": [
+      "Prise en main",
+      "Mon compte",
+      "compte"
+    ],
+    "en": [
+      "Getting started",
+      "My account",
+      "account"
+    ]
+  },
+  {
+    "key": "tableau-de-bord",
+    "icon": "tableau-de-bord",
+    "fr": [
+      "Supervision",
+      "Tableau de bord",
+      "supervision/tableau-de-bord"
+    ],
+    "en": [
+      "Monitoring",
+      "Dashboard",
+      "monitoring/dashboard"
+    ]
+  },
+  {
+    "key": "processus",
+    "icon": "tableau-de-bord",
+    "fr": [
+      "Supervision",
+      "Processus",
+      "supervision/processus"
+    ],
+    "en": [
+      "Monitoring",
+      "Processes",
+      "monitoring/processes"
+    ]
+  },
+  {
+    "key": "stockage",
+    "icon": "tableau-de-bord",
+    "fr": [
+      "Supervision",
+      "Stockage",
+      "supervision/stockage"
+    ],
+    "en": [
+      "Monitoring",
+      "Storage",
+      "monitoring/storage"
+    ]
+  },
+  {
+    "key": "services",
+    "icon": "tableau-de-bord",
+    "fr": [
+      "Supervision",
+      "Services",
+      "supervision/services"
+    ],
+    "en": [
+      "Monitoring",
+      "Services",
+      "monitoring/services"
+    ]
+  },
+  {
+    "key": "reseau",
+    "icon": "tableau-de-bord",
+    "fr": [
+      "Supervision",
+      "Réseau",
+      "supervision/reseau"
+    ],
+    "en": [
+      "Monitoring",
+      "Network",
+      "monitoring/network"
+    ]
+  },
+  {
+    "key": "cron",
+    "icon": "tableau-de-bord",
+    "fr": [
+      "Supervision",
+      "Tâches planifiées",
+      "supervision/cron"
+    ],
+    "en": [
+      "Monitoring",
+      "Scheduled tasks",
+      "monitoring/cron"
+    ]
+  },
+  {
+    "key": "sauvegardes",
+    "icon": "tableau-de-bord",
+    "fr": [
+      "Supervision",
+      "Sauvegardes Cron",
+      "supervision/sauvegardes"
+    ],
+    "en": [
+      "Monitoring",
+      "Cron backups",
+      "monitoring/backups"
+    ]
+  },
+  {
+    "key": "apache",
+    "icon": "apache",
+    "fr": [
+      "Serveurs",
+      "Apache",
+      "serveurs/apache"
+    ],
+    "en": [
+      "Servers",
+      "Apache",
+      "servers/apache"
+    ]
+  },
+  {
+    "key": "certificats",
+    "icon": "apache",
+    "fr": [
+      "Serveurs",
+      "Certificats TLS",
+      "serveurs/certificats"
+    ],
+    "en": [
+      "Servers",
+      "TLS certificates",
+      "servers/certificates"
+    ]
+  },
+  {
+    "key": "php",
+    "icon": "apache",
+    "fr": [
+      "Serveurs",
+      "PHP-FPM",
+      "serveurs/php"
+    ],
+    "en": [
+      "Servers",
+      "PHP-FPM",
+      "servers/php"
+    ]
+  },
+  {
+    "key": "mysql",
+    "icon": "apache",
+    "fr": [
+      "Serveurs",
+      "MySQL / MariaDB",
+      "serveurs/mysql"
+    ],
+    "en": [
+      "Servers",
+      "MySQL / MariaDB",
+      "servers/mysql"
+    ]
+  },
+  {
+    "key": "tor",
+    "icon": "apache",
+    "fr": [
+      "Serveurs",
+      "Tor",
+      "serveurs/tor"
+    ],
+    "en": [
+      "Servers",
+      "Tor",
+      "servers/tor"
+    ]
+  },
+  {
+    "key": "fail2ban",
+    "icon": "fail2ban",
+    "fr": [
+      "Sécurité",
+      "Fail2ban",
+      "securite/fail2ban"
+    ],
+    "en": [
+      "Security",
+      "Fail2ban",
+      "security/fail2ban"
+    ]
+  },
+  {
+    "key": "pots-de-miel",
+    "icon": "pots-de-miel",
+    "fr": [
+      "Sécurité",
+      "Pots de miel",
+      "securite/pots-de-miel"
+    ],
+    "en": [
+      "Security",
+      "Honeypots",
+      "security/honeypots"
+    ]
+  },
+  {
+    "key": "pare-feu",
+    "icon": "fail2ban",
+    "fr": [
+      "Sécurité",
+      "Pare-feu",
+      "securite/pare-feu"
+    ],
+    "en": [
+      "Security",
+      "Firewall",
+      "security/firewall"
+    ]
+  },
+  {
+    "key": "utilisateurs",
+    "icon": "compte",
+    "fr": [
+      "AegisAdmin",
+      "Utilisateurs",
+      "aegisadmin/utilisateurs"
+    ],
+    "en": [
+      "AegisAdmin",
+      "Users",
+      "aegisadmin/users"
+    ]
+  },
+  {
+    "key": "modules",
+    "icon": "compte",
+    "fr": [
+      "AegisAdmin",
+      "Modules",
+      "aegisadmin/modules"
+    ],
+    "en": [
+      "AegisAdmin",
+      "Modules",
+      "aegisadmin/modules"
+    ]
+  },
+  {
+    "key": "parametres",
+    "icon": "compte",
+    "fr": [
+      "AegisAdmin",
+      "Paramètres",
+      "aegisadmin/parametres"
+    ],
+    "en": [
+      "AegisAdmin",
+      "Settings",
+      "aegisadmin/settings"
+    ]
+  },
+  {
+    "key": "journaux",
+    "icon": "journaux",
+    "fr": [
+      "Maintenance",
+      "Journaux",
+      "maintenance/journaux"
+    ],
+    "en": [
+      "Maintenance",
+      "Logs",
+      "maintenance/logs"
+    ]
+  },
+  {
+    "key": "mises-a-jour",
+    "icon": "journaux",
+    "fr": [
+      "Maintenance",
+      "Mises à jour",
+      "maintenance/mises-a-jour"
+    ],
+    "en": [
+      "Maintenance",
+      "Updates",
+      "maintenance/updates"
+    ]
+  },
+  {
+    "key": "configuration",
+    "icon": "journaux",
+    "fr": [
+      "Maintenance",
+      "Config. serveur",
+      "maintenance/configuration"
+    ],
+    "en": [
+      "Maintenance",
+      "Server configuration",
+      "maintenance/configuration"
+    ]
+  },
+  {
+    "key": "a-propos",
+    "icon": "a-propos",
+    "fr": [
+      "Information",
+      "À propos de…",
+      "a-propos"
+    ],
+    "en": [
+      "Information",
+      "About",
+      "about"
+    ]
+  }
+]

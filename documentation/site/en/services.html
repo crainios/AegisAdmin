@@ -1,0 +1,11 @@
+<h1>Services</h1>
+<p class="lead">Check supported system services. Restarting a service requires Actions permission.</p>
+<h2 id="etat">Read service status</h2>
+<div class="table" tabindex="0"><table><tr><th>Field</th><th>Interpretation</th></tr><tr><td>Installed</td><td>The service is present but may be stopped.</td></tr><tr><td>Active</td><td>The service is running. Check the application separately.</td></tr><tr><td>Autostart</td><td>Expected behavior at boot.</td></tr><tr><td>Failed</td><td>Read the detailed status and logs before retrying.</td></tr></table></div>
+<p>Only supported services are listed. Root can inspect additional systemd units under Server configuration.</p>
+<h2 id="redemarrer">Restart a service</h2>
+<ol><li>Confirm the unit name and dependent applications, then schedule an interruption.</li><li>Validate the configuration where possible. Prefer a reload if the relevant module supports it and a reload is sufficient.</li><li>Click Restart on the intended row. Refresh and verify that the service is active.</li><li>Check an actual request to the application.</li></ol>
+<h2 id="erreur">If a restart fails</h2>
+<p>Replace apache2.service with the relevant unit in these examples. Correct the first reported error before retrying.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>systemctl status apache2.service --no-pager
+sudo journalctl -u apache2.service -n 40 --no-pager</code></pre></div>

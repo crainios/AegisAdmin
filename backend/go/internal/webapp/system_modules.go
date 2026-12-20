@@ -44,7 +44,7 @@ func (a *application) certbot(response http.ResponseWriter, request *http.Reques
 	token := html.EscapeString(session.CSRFToken)
 	if !s.Info.Installed {
 		page := strings.NewReplacer("{{CSRF}}", token, "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", `<p class="notice">`+html.EscapeString(i18n.Text(language, "certbot.not_installed_notice"))+`</p>`, "{{INFO}}", renderPairs([][2]string{{i18n.Text(language, "certbot.installation"), i18n.Text(language, "certbot.not_installed")}, {i18n.Text(language, "certbot.function"), i18n.Text(language, "certbot.function_value")}}), "{{STATUS}}", renderPairs([][2]string{{i18n.Text(language, "certbot.timer_exists"), i18n.Text(language, "common.no")}, {i18n.Text(language, "certbot.timer_active"), i18n.Text(language, "common.no")}, {i18n.Text(language, "certbot.autostart"), i18n.Text(language, "common.no")}, {i18n.Text(language, "certbot.last_result"), i18n.Text(language, "certbot.unavailable")}}), "{{ACTIONS}}", "", "{{ACTION_HEADER}}", "", "{{CERTIFICATES}}", renderCertificates(nil, token, false, language)).Replace(i18n.Localize(a.certbotPage, language))
-		writeHTML(response, page, http.StatusOK)
+		writeModuleHTML(response, page, http.StatusOK, language, "certbot")
 		return
 	}
 	canAct := level == "action" || level == "modify"
@@ -58,7 +58,7 @@ func (a *application) certbot(response http.ResponseWriter, request *http.Reques
 		notice = `<p class="notice notice--success">` + html.EscapeString(i18n.Text(language, "certbot.action_scheduled")) + ` <button class="secondary-button compact-link" type="button" data-certbot-result-open="` + html.EscapeString(id) + `">` + html.EscapeString(i18n.Text(language, "certbot.view_result")) + `</button></p>`
 	}
 	page := strings.NewReplacer("{{CSRF}}", token, "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice, "{{INFO}}", renderPairs([][2]string{{i18n.Text(language, "certbot.product"), s.Info.Product + " " + s.Info.Version}, {i18n.Text(language, "certbot.installation"), s.Info.Installation}, {i18n.Text(language, "certbot.executable"), s.Info.Executable}, {i18n.Text(language, "certbot.plugins"), strings.Join(s.Info.Plugins, ", ")}}), "{{STATUS}}", renderPairs([][2]string{{i18n.Text(language, "certbot.timer_exists"), yesNoForLanguage(s.Status.TimerExists, language)}, {i18n.Text(language, "certbot.timer_active"), yesNoForLanguage(s.Status.TimerActive, language)}, {i18n.Text(language, "certbot.autostart"), yesNoForLanguage(s.Status.TimerEnabled, language)}, {i18n.Text(language, "certbot.last_result"), s.Status.LastResult}}), "{{ACTIONS}}", actions, "{{ACTION_HEADER}}", header, "{{CERTIFICATES}}", renderCertificates(s.Certificates, token, canAct, language)).Replace(i18n.Localize(a.certbotPage, language))
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "certbot")
 }
 
 func (a *application) certbotAction(response http.ResponseWriter, request *http.Request) {
@@ -224,7 +224,7 @@ func (a *application) updates(response http.ResponseWriter, request *http.Reques
 	}
 	page := strings.NewReplacer("{{CSRF}}", token, "{{PERMISSION}}", html.EscapeString(permissionLabelForLanguage(level, language)), "{{NOTICE}}", notice, "{{SUMMARY}}", renderMetricPairs([][2]string{{"Gestionnaire", s.Info.Backend}, {"Paquets", formatIntegerForLanguage(int64(s.Info.UpdateCount), language)}, {"Sécurité", formatIntegerForLanguage(int64(s.Info.SecurityUpdateCount), language)}, {"Redémarrage", yesNoForLanguage(s.Info.RebootRequired, language)}}), "{{ACTIONS}}", actions, "{{PACKAGES}}", renderUpdates(s.Updates, language), "{{FIRMWARE}}", renderFirmware(s.Firmware.Updates, language), "{{COMPOSER}}", renderComposer(s.Composer.Sites, language), "{{COMPOSER_ACTION}}", composerAction, "{{COMPOSER_STATUS}}", html.EscapeString(composerStatus), "{{COMPOSER_STATE}}", composerState, "{{COMPOSER_REFRESHING}}", strconv.FormatBool(s.Composer.Refreshing)).Replace(a.updatesPage)
 	page = localizeUpdatesHTML(page, language)
-	writeHTML(response, page, http.StatusOK)
+	writeModuleHTML(response, page, http.StatusOK, language, "updates")
 }
 
 func (a *application) startUpdates(response http.ResponseWriter, request *http.Request) {

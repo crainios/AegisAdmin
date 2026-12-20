@@ -1,5 +1,58 @@
 # Journal des versions
 
+## 0.2.105
+
+- Les 21 modules et Mon compte proposent un lien Documentation dans la langue du profil. Les diagnostics des pots de miel, les sauvegardes Cron et certaines erreurs Apache et du pare-feu renvoient directement aux guides concernés.
+
+## 0.2.104
+
+- Pots de miel accepte la configuration Apache de phpMyAdmin située dans /etc/phpmyadmin/apache.conf après contrôle des permissions. Le diagnostic indique le fichier bloquant lorsqu’il peut être identifié.
+
+## 0.2.103
+
+- Pots de miel affiche le mode enregistré et les contrôles de protection avant application.
+- Le chargement de mod_remoteip seul ne bloque plus la protection. Une directive RemoteIP ou une vérification incomplète maintient le verrouillage. L’attestation d’accès direct reste obligatoire.
+
+## 0.2.102
+
+- Dans Pots de miel, les boutons de l’historique Fail2ban passent à la ligne sans se chevaucher sur les petits écrans.
+
+## 0.2.101
+
+- Pots de miel analyse à la demande les journaux Apache sur sept jours, rotations comprises. Les erreurs 404 répétées sont classées par VirtualHost, chemin, nombre d’IP distinctes et fréquence.
+- Chaque suggestion peut préparer un piège inactif pour le site identifié. Son activation reste manuelle.
+
+## 0.2.100
+
+- Pots de miel affiche séparément les exemptions automatiques, celles de honeypots-direct et la liste blanche personnalisée. Seule la dernière est modifiable dans l’interface.
+- Un avertissement signale les écarts entre les exemptions système actuelles et celles appliquées en mode Protection.
+
+## 0.2.99
+
+- Le module s’appelle désormais « Pots de miel » en français. Son en-tête affiche uniquement « AegisAdmin » au-dessus du titre.
+- Un bouton Supprimer remplace la case à cocher. Une fenêtre demande confirmation en indiquant le chemin du piège. La suppression prend effet après prévisualisation et application.
+
+## 0.2.98
+
+- Les pièges HTTP sont directement modifiables dans une liste compacte avec leurs statistiques. Les champs s’alignent selon la largeur disponible.
+- Une liste déroulante permet de sélectionner un thème existant ou de créer un thème personnalisé.
+
+## 0.2.97
+
+- Les boutons « Annuler » et « Appliquer cette version » de la prévisualisation Honeypots ne se chevauchent plus sur ordinateur et mobile.
+- La liste blanche des honeypots occupe la largeur disponible et peut être redimensionnée verticalement.
+
+## 0.2.96
+
+- Le module Honeypots du menu Sécurité propose 16 pièges HTTP désactivés par défaut, un mode Observation, une prévisualisation et un historique des événements.
+- La protection utilise trois jails Fail2ban et des profils UFW distincts pour IPv4 et IPv6 sur les ports TCP 80 et 443. Elle nécessite une confirmation locale de la topologie réseau directe.
+- En cas d’échec, le daemon restaure les fichiers et peut relancer un service précédemment actif passé en échec.
+
+## 0.2.95
+
+- Le formulaire de certificat Apache propose une option, décochée par défaut, pour inclure le domaine avec et sans `www`, avec aperçu des noms demandés et suppression des doublons.
+- L’ajout automatique concerne les domaines simples comme `sakado.org` ; les sous-domaines et les domaines à suffixe composé comme `exemple.co.uk` restent à saisir explicitement. Les demandes sont limitées à 20 noms.
+
 ## 0.2.94
 
 - Les tâches Cron lancées à la demande retrouvent désormais les groupes secondaires du compte Unix cible, notamment le groupe `adm` nécessaire à la lecture autorisée des journaux Apache.

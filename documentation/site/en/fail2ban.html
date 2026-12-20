@@ -1,0 +1,12 @@
+<h1>Fail2ban</h1>
+<p class="lead">Identify which jail banned an address. Service operations require Actions. Manual bans and unbans require Modification.</p>
+<h2 id="prison">Inspect a jail</h2>
+<p>Check the service, startup and configuration. Select a jail such as sshd if present, then click Show. Read current failures and bans separately from cumulative totals. The same address can be counted more than once over time. Check ban durations when available.</p>
+<h2 id="ban">Ban an address</h2>
+<p>Confirm the actual client in the logs and exclude your own access and shared intermediaries. Enter the address under Ban an address, confirm and reopen the selected jail. Its configured action determines the scope of the block.</p>
+<h2 id="deban">Restore legitimate access</h2>
+<p>Correct the cause of the failures first. Find the IP under banned addresses and choose Unban. Check all other relevant jails. Honeypot jails maintain independent rules, so an address can remain blocked elsewhere. Test access from the affected client.</p>
+<h2 id="service">Reload or restart</h2>
+<p>Reload after a validated configuration change when sufficient. Restart affects all jails. Check which ones are active on the server.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo fail2ban-client status</code></pre></div>
+<p>The three AegisAdmin honeypot jails are expected in Protection mode, not Observation.</p>

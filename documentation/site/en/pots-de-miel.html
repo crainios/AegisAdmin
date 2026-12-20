@@ -1,0 +1,51 @@
+<h1>Honeypots</h1>
+<p class="lead">Observe suspicious HTTP paths without placing files in websites. Viewing allows analysis. Modification is required to preview and apply changes.</p>
+<h2 id="modes">Choose a mode</h2>
+<div class="table" tabindex="0"><table><tr><th>Mode</th><th>Response</th><th>Automatic ban</th></tr><tr><td>Disabled</td><td>No honeypot processing.</td><td>No</td></tr><tr><td>Observation</td><td>Logs matching requests without altering the site response.</td><td>No</td></tr><tr><td>Protection</td><td>Logs and normally returns 403 to non-exempt clients.</td><td>According to Fail2ban thresholds</td></tr></table></div>
+<p>The module and all 16 traps start disabled. Observation requires Apache 2.4 with GlobalLog. Protection uses Fail2ban and UFW for TCP ports 80 and 443.</p>
+<aside class="note warn"><strong>Important</strong>Use Observation behind a proxy, load balancer or CDN, or whenever client identity is uncertain. Banning an intermediary can block many visitors.</aside>
+<h2 id="observation">Observe a first trap</h2>
+<ol><li>Choose Observation and find /.env in the Laravel group.</li><li>Check for legitimate routes. Enable the trap and restrict it to a test VirtualHost.</li><li>Preview the configuration and check generated files, aliases, dynamic routes and warnings.</li><li>Confirm your review and apply this version.</li><li>Verify the saved mode. On your own test site, request the chosen path and refresh recent events.</li></ol>
+<p>Preview alone does not save changes. The saved mode can differ from the pending selection.</p>
+<h2 id="pieges">Manage traps</h2>
+<p>Filter by group or add a trap with a description, group, threat level and optional VirtualHosts. Enter lowercase hostnames separated by spaces. A blank host field covers all sites.</p>
+<div class="table" tabindex="0"><table><tr><th>Pattern</th><th>Scope</th></tr><tr><td>/.htpasswd</td><td>Exact root path. Add it manually.</td></tr><tr><td>/.env.*</td><td>Variants such as /.env.local. Use another trap for /.env itself.</td></tr><tr><td>/vendor/phpunit/*</td><td>All paths under this prefix.</td></tr></table></div>
+<p>Start with a slash. Use up to 160 ASCII letters, digits, dots, underscores, hyphens and slashes. Only final .* and /* wildcards are supported. Avoid overlapping paths on the same hosts. To remove a trap, confirm Delete, preview and apply. Clear the active checkbox to retain it without triggering it.</p>
+<details><summary>All 16 built-in paths</summary><p>Laravel · /.env and /.env.*<br>Git · /.git/config<br>WordPress · /wp-config.php, /wp-login.php, /xmlrpc.php and /wp-admin/install.php<br>Joomla · /administrator/index.php<br>Drupal · /sites/default/settings.php<br>PHPUnit · /vendor/phpunit/*<br>Webshells · /shell.php and /cmd.php<br>Configuration · /phpinfo.php and /etc/passwd<br>SQL / BAK · /backup.sql and /config.php.bak</p></details>
+<aside class="note warn"><strong>Important</strong>Trapping /wp-login.php on an actual WordPress site could ban legitimate users and administrators.</aside>
+<h2 id="listes">Three allowlists</h2>
+<div class="table" tabindex="0"><table><tr><th>List</th><th>Where it comes from</th></tr><tr><td>Automatic</td><td>Local networks and interface addresses. Read-only.</td></tr><tr><td>Administration</td><td>Addresses declared by root in honeypots-direct. Read-only in the UI.</td></tr><tr><td>Custom</td><td>Editable space-separated IPv4 and IPv6 addresses and CIDR networks.</td></tr></table></div>
+<div class="box"><div class="title">Example allowlist<button type="button">Copy</button></div><pre><code>192.0.2.18 198.51.100.0/28 2001:db8:1::25 2001:db8:2::/64</code></pre></div>
+<p>Replace the examples with real values, preview and apply. Adding an exemption may not lift an existing ban. Check every relevant jail.</p>
+<h2 id="seuils">Configure ban thresholds</h2>
+<p>Durations are entered in seconds. Each level has an independent jail, a default 600-second window and progressive bans with a factor of two.</p>
+<div class="table" tabindex="0"><table><tr><th>Threat</th><th>Attempts</th><th>Initial duration</th><th>Maximum</th></tr><tr><td>Critical</td><td>1</td><td>24 h / 86,400 s</td><td>30 days</td></tr><tr><td>High</td><td>2</td><td>12 h / 43,200 s</td><td>15 days</td></tr><tr><td>Suspicious</td><td>3</td><td>1 h / 3,600 s</td><td>7 days</td></tr></table></div>
+<p>For example, three Suspicious hits from one IP within ten minutes can trigger a ban. Repeat offenses depend on the history retained by Fail2ban.</p>
+<h2 id="diagnostic">Protection diagnostics</h2>
+<p>Unknown checks block activation. A warning does not disable previously applied protection. Check the saved mode separately.</p>
+<div class="table" tabindex="0"><table><tr><th>Check</th><th>What to verify</th></tr><tr><td>Direct access</td><td>Verify known external IPv4 and IPv6 clients and all administrative access paths.</td></tr><tr><td>mod_remoteip</td><td>Loading the module alone is allowed. Any uncommented RemoteIP directive blocks activation.</td></tr><tr><td>Files checked</td><td>Inspect the named file, resolved target and permissions. Version 0.2.105 accepts /etc/phpmyadmin/apache.conf subject to ownership and permission checks.</td></tr><tr><td>Apache</td><td>Syntax and included files must be verifiable.</td></tr><tr><td>UFW</td><td>The firewall must be active with IPv6 enabled.</td></tr><tr><td>Fail2ban</td><td>A successful ping confirms service availability, not individual jail health.</td></tr></table></div>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo apache2ctl configtest
+sudo apache2ctl -M
+sudo apache2ctl -t -D DUMP_INCLUDES
+sudo ufw status
+sudo fail2ban-client ping</code></pre></div>
+<p>Only after confirming direct exposure without intermediaries should root prepare <code>/etc/aegisadmin-system/honeypots-direct</code>. Use a root-owned regular file, preferably mode 0600, without symbolic links.</p>
+<div class="box"><div class="title">Example file format<button type="button">Copy</button></div><pre><code>direct-only 192.0.2.18 2001:db8:1::/64</code></pre></div>
+<p>Replace the sample values after direct-only with actual administrative and monitoring IPs or networks separated by spaces or newlines. The custom list alone cannot attest direct access. Preview and reapply after changes.</p>
+<h2 id="protection">Switch to Protection</h2>
+<p>Review legitimate traffic, exemptions and thresholds first. Check diagnostics, select Protection and preview. Resolve any lock without bypassing the check. Confirm and apply. Verify the saved mode and the three jails.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo fail2ban-client status
+sudo fail2ban-client status aegisadmin-honeypot-critical
+sudo fail2ban-client status aegisadmin-honeypot-high
+sudo fail2ban-client status aegisadmin-honeypot-low</code></pre></div>
+<h2 id="statistiques">Read the dashboard</h2>
+<p>Compare 24-hour, 7-day and 30-day hits, distinct addresses, the trend chart, most targeted paths and the last hit per trap. A hit is a request. A ban is an action by Fail2ban. Check ban history and each jail separately for current bans, durations and repeat offenders. A dash may indicate unavailable data.</p>
+<h2 id="analyse">Analyze Apache 404s</h2>
+<p>Select Analyze logs before editing the form because it reloads the page. Even when disabled, on-demand analysis reads up to seven days of access logs and supported rotations.</p>
+<p>A path needs at least three 404s on the same site with no other status observed. Query strings and already configured traps are excluded. Results are ranked by distinct IPs, then frequency, up to 30 suggestions.</p>
+<p>Check the host, which may be inferred from the log filename. Unknown hosts cannot create a draft. Rule out broken links. Prepare an inactive trap to add a Suspicious draft scoped to the identified site. Review it before enabling, previewing and applying. Analysis never activates a trap automatically.</p>
+<p>A partial read may reflect limits of 64 files, 2 MiB per file or 16 MiB overall. Apache combined and vhost_combined formats and rotations .1 to .7 including gzip are supported.</p>
+<h2 id="aide">Troubleshooting and shutdown</h2>
+<p>If Observation remains saved, check diagnostics, confirmation and the application result. Inspect the daemon log before retrying.</p>
+<div class="box"><div class="title">Terminal<button type="button">Copy</button></div><pre><code>sudo journalctl -u aegisadmin-system.service --since today --no-pager | grep -i honeypot</code></pre></div>
+<p>For a false positive, correct the trap or exemption, apply and unban the IP in every relevant jail. Apply Observation to stop enforcement or Disabled to stop processing. Logs remain available. Disable before removal or a network topology change. Removing the attestation file alone does not stop existing rules.</p>
